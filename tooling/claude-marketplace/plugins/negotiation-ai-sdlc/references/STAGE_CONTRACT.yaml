@@ -1,0 +1,65 @@
+schema_version: 1
+stages:
+  capture-intent:
+    paired_skill: skills/capture-intent/SKILL.md
+    paired_skill_revision: "a50a6e29d0a8d91fcd0c0c966c61c33b3e57e925"
+    required_artifacts: []
+    context_class: none
+    output_artifact: intent.md
+    assurance_agents: []
+  create-spec:
+    paired_skill: skills/create-spec/SKILL.md
+    paired_skill_revision: "a50a6e29d0a8d91fcd0c0c966c61c33b3e57e925"
+    required_artifacts: [intent.md:status:accepted]
+    context_class: repository_evidence
+    output_artifact: spec.md
+    assurance_agents: [spec-critic]
+  create-plan:
+    paired_skill: skills/create-plan/SKILL.md
+    paired_skill_revision: "a50a6e29d0a8d91fcd0c0c966c61c33b3e57e925"
+    required_artifacts: [intent.md:status:accepted, spec.md:status:accepted]
+    context_class: repository_evidence
+    output_artifact: plan.md
+    assurance_agents: [plan-critic]
+  implement-change:
+    paired_skill: skills/implement-change/SKILL.md
+    paired_skill_revision: "a50a6e29d0a8d91fcd0c0c966c61c33b3e57e925"
+    required_artifacts: [plan.md:status:accepted]
+    context_class: repository_evidence
+    output_artifact: none
+    assurance_agents: []
+  diagnose-bug:
+    paired_skill: skills/diagnose-bug/SKILL.md
+    paired_skill_revision: "a75bd422235576d49583a8728340980fcb7a7692"
+    required_artifacts: []
+    context_class: repository_evidence
+    output_artifact: debug-evidence.md
+    assurance_agents: [root-cause-analyst]
+  fix-diagnosed-bug:
+    paired_skill: skills/fix-diagnosed-bug/SKILL.md
+    paired_skill_revision: "a75bd422235576d49583a8728340980fcb7a7692"
+    required_artifacts: [debug-evidence.md:fix_authorized:true]
+    context_class: repository_evidence
+    output_artifact: none
+    assurance_agents: []
+  verify-change:
+    paired_skill: skills/verify-change/SKILL.md
+    paired_skill_revision: "a75bd422235576d49583a8728340980fcb7a7692"
+    required_artifacts: [plan.md:status:accepted]
+    context_class: repository_evidence
+    output_artifact: verification.md
+    assurance_agents: [verifier]
+  review-change:
+    paired_skill: skills/review-change/SKILL.md
+    paired_skill_revision: "a75bd422235576d49583a8728340980fcb7a7692"
+    required_artifacts: [verification.md:result:PASS]
+    context_class: repository_evidence
+    output_artifact: review.md
+    assurance_agents: [change-reviewer, traceability-auditor]
+  release:
+    paired_skill: none
+    paired_skill_revision: none
+    required_artifacts: [review.md:gate_recommendation:APPROVE]
+    context_class: none
+    output_artifact: release.md
+    assurance_agents: []

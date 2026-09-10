@@ -26,6 +26,12 @@ spec = importlib.util.spec_from_file_location("generate_prompt", SCRIPTS_DIR / "
 gp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gp)
 
+stamp_spec = importlib.util.spec_from_file_location(
+    "stamp_stage_contract_revision", SCRIPTS_DIR / "stamp_stage_contract_revision.py"
+)
+stamp = importlib.util.module_from_spec(stamp_spec)
+stamp_spec.loader.exec_module(stamp)
+
 
 STAGE_CONTRACT_TEMPLATE = """schema_version: 1
 stages:
@@ -575,6 +581,279 @@ class DriftTests(unittest.TestCase):
         # Exactly one link-detection line per drift entry (capture-intent has one paired
         # Skill -> Link 1 unavailable, plus Link 2 unavailable -> two entries expected).
         self.assertEqual(sum(1 for line in detail_lines if line.strip().startswith("- link:")), 2)
+
+
+class GateValueMatchingTests(unittest.TestCase):
+    """RF-001 remediation regression coverage. Deliberately exercises the generic
+    accepted_values()/normalize_value() mechanism via the existing create-spec stage's
+    required_artifacts entry (widened, for this test class only, to a synthetic two-value
+    list) rather than building out review-change/release stage fixtures — that full-stage
+    coverage gap is RF-005, explicitly out of scope for this remediation. The production
+    STAGE_CONTRACT.yaml values (verification.md:result and review.md:gate_recommendation) use
+    the same mechanism; this proves the mechanism itself is correct and generic."""
+
+    def test_accepted_values_splits_and_normalizes(self) -> None:
+        self.assertEqual(
+            gp.accepted_values("pass|pass_with_limitations"), ("pass", "pass_with_limitations")
+        )
+        self.assertEqual(
+            gp.accepted_values("PASS|Pass_With_Limitations"), ("pass", "pass_with_limitations")
+        )
+        self.assertEqual(gp.accepted_values("approve"), ("approve",))
+
+    def test_normalize_value_case_insensitive(self) -> None:
+        self.assertEqual(gp.normalize_value("PASS"), "pass")
+        self.assertEqual(gp.normalize_value("  Pass_With_Limitations  "), "pass_with_limitations")
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.fake = FakeRootBuilder(self.root)
+        contract_text = STAGE_CONTRACT_TEMPLATE.format(
+            ci_hash="", cs_hash="", cp_hash="", vc_hash="", fb_hash=""
+        )
+        contract_text = contract_text.replace(
+            "required_artifacts: [intent.md:status:accepted]",
+            "required_artifacts: [intent.md:status:accepted|amended]",
+        )
+        (self.fake.plugin_root / "references" / "STAGE_CONTRACT.yaml").write_text(
+            contract_text, encoding="utf-8"
+        )
+        self.fake.write_manifest()
+        self.fake.write_all_templates()
+        self.fake.write_repo_config()
+
+    def test_generation_accepts_any_explicitly_listed_value(self) -> None:
+        self.fake.write_artifact(
+            "20260101-fixture", "intent.md", artifact="intent", status="amended",
+            extra='accepted_by: "Tester"\naccepted_at: "2026-01-01"',
+        )
+        code, out, err = generate(self.root, "20260101-fixture", "create-spec")
+        self.assertEqual(code, 0, err)
+
+    def test_generation_accepts_case_insensitive_match(self) -> None:
+        self.fake.write_artifact("20260101-fixture", "intent.md", artifact="intent", status="ACCEPTED")
+        code, out, err = generate(self.root, "20260101-fixture", "create-spec")
+        self.assertEqual(code, 0, err)
+
+    def test_generation_refuses_value_outside_list(self) -> None:
+        self.fake.write_artifact("20260101-fixture", "intent.md", artifact="intent", status="draft")
+        code, out, err = generate(self.root, "20260101-fixture", "create-spec")
+        self.assertEqual(code, 1)
+        self.assertIn("required gate not passed", err)
+        self.assertIn("need one of", err)
+
+
+class PathContainmentTests(unittest.TestCase):
+    """RF-003 remediation regression coverage."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.fake = FakeRootBuilder(self.root)
+        self.fake.write_stage_contract()
+        self.fake.write_manifest()
+        self.fake.write_all_templates()
+        self.fake.write_repo_config()
+
+    def test_refuse_template_path_traversal_absolute(self) -> None:
+        outside = Path(self.tmp.name).parent / "secret_template.md"
+        outside.write_text("SECRET CONTENT SHOULD NEVER APPEAR", encoding="utf-8")
+        self.addCleanup(lambda: outside.unlink(missing_ok=True))
+        bad_manifest = MANIFEST_TEMPLATE.replace(
+            "    template: capture-intent.md\n", f"    template: {outside}\n"
+        )
+        (self.fake.plugin_root / "prompt-library" / "sdlc" / "manifest.yaml").write_text(
+            bad_manifest, encoding="utf-8"
+        )
+        code, out, err = generate(self.root, "20269999-brand-new", "capture-intent")
+        self.assertEqual(code, 1)
+        self.assertIn("escapes its authorized root", err)
+
+    def test_refuse_template_path_traversal_dotdot(self) -> None:
+        bad_manifest = MANIFEST_TEMPLATE.replace(
+            "    template: capture-intent.md\n", "    template: ../../../../etc/passwd\n"
+        )
+        (self.fake.plugin_root / "prompt-library" / "sdlc" / "manifest.yaml").write_text(
+            bad_manifest, encoding="utf-8"
+        )
+        code, out, err = generate(self.root, "20269999-brand-new", "capture-intent")
+        self.assertEqual(code, 1)
+        self.assertIn("escapes its authorized root", err)
+
+    def test_refuse_required_artifact_path_traversal(self) -> None:
+        bad_contract = STAGE_CONTRACT_TEMPLATE.format(
+            ci_hash="", cs_hash="", cp_hash="", vc_hash="", fb_hash=""
+        )
+        bad_contract = bad_contract.replace(
+            "required_artifacts: [intent.md:status:accepted]",
+            "required_artifacts: [../../../../etc/passwd:status:accepted]",
+        )
+        (self.fake.plugin_root / "references" / "STAGE_CONTRACT.yaml").write_text(
+            bad_contract, encoding="utf-8"
+        )
+        self.fake.change_dir("20260101-fixture")
+        code, out, err = generate(self.root, "20260101-fixture", "create-spec")
+        self.assertEqual(code, 1)
+        self.assertIn("escapes its authorized root", err)
+
+    def test_refuse_template_symlink_escape(self) -> None:
+        outside = Path(self.tmp.name).parent / "secret_template_for_symlink.md"
+        outside.write_text("SECRET", encoding="utf-8")
+        self.addCleanup(lambda: outside.unlink(missing_ok=True))
+        link_path = self.fake.plugin_root / "prompt-library" / "sdlc" / "escape-link.md"
+        try:
+            link_path.symlink_to(outside)
+        except OSError:
+            self.skipTest("symlinks not supported in this environment")
+        self.addCleanup(lambda: link_path.unlink(missing_ok=True))
+        bad_manifest = MANIFEST_TEMPLATE.replace(
+            "    template: capture-intent.md\n", "    template: escape-link.md\n"
+        )
+        (self.fake.plugin_root / "prompt-library" / "sdlc" / "manifest.yaml").write_text(
+            bad_manifest, encoding="utf-8"
+        )
+        code, out, err = generate(self.root, "20269999-brand-new", "capture-intent")
+        self.assertEqual(code, 1)
+        self.assertIn("escapes its authorized root", err)
+
+    def test_valid_template_and_artifact_paths_still_accepted(self) -> None:
+        self.fake.write_artifact("20260101-fixture", "intent.md", artifact="intent", status="accepted")
+        code, out, err = generate(self.root, "20260101-fixture", "create-spec")
+        self.assertEqual(code, 0, err)
+
+
+class StageIdentifierTests(unittest.TestCase):
+    """RF-004 remediation regression coverage."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.fake = FakeRootBuilder(self.root)
+        self.fake.write_stage_contract()
+        self.fake.write_manifest()
+        self.fake.write_all_templates()
+        self.fake.write_repo_config()
+
+    def test_refuse_path_like_stage_traversal(self) -> None:
+        self.fake.change_dir("20260101-fixture")
+        code, out, err = generate(self.root, "20260101-fixture", "../../etc/passwd")
+        self.assertEqual(code, 1)
+        self.assertIn("not a valid stage identifier", err)
+
+    def test_refuse_path_like_stage_with_slash(self) -> None:
+        self.fake.change_dir("20260101-fixture")
+        code, out, err = generate(self.root, "20260101-fixture", "foo/bar")
+        self.assertEqual(code, 1)
+        self.assertIn("not a valid stage identifier", err)
+
+    def test_refuse_unknown_but_well_formed_stage_still_refused_by_contract(self) -> None:
+        # Well-formed per STAGE_ID_RE but not a real Stage Contract entry -- must still be
+        # refused by the pre-existing dict-membership check, not silently accepted.
+        self.fake.change_dir("20260101-fixture")
+        code, out, err = generate(self.root, "20260101-fixture", "not-a-real-stage")
+        self.assertEqual(code, 1)
+        self.assertIn("no Stage Contract entry", err)
+
+    def test_valid_canonical_stage_still_accepted(self) -> None:
+        code, out, err = generate(self.root, "20269999-brand-new", "capture-intent")
+        self.assertEqual(code, 0, err)
+
+
+class StampScriptTests(unittest.TestCase):
+    """RF-002 remediation regression coverage for stamp_stage_contract_revision.py."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def _run_stamp(self, root: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "stamp_stage_contract_revision.py"), str(root)],
+            capture_output=True, text=True,
+        )
+
+    def test_stamps_correct_hash_after_clean_commit(self) -> None:
+        fake = FakeRootBuilder(self.root, as_git_repo=True)
+        fake.write_stage_contract()
+        fake.write_manifest()
+        fake.write_all_templates()
+        fake.write_repo_config()
+        run_git(self.root, "add", "-A")
+        run_git(self.root, "commit", "-q", "-m", "add stage contract")
+        sc_hash = fake.commit_hash_for(
+            Path("tooling/claude-marketplace/plugins/negotiation-ai-sdlc/references/STAGE_CONTRACT.yaml")
+        )
+        result = self._run_stamp(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for stage in ("capture-intent", "create-spec", "create-plan", "verify-change", "fix-diagnosed-bug"):
+            content = (fake.plugin_root / "prompt-library" / "sdlc" / f"{stage}.md").read_text(encoding="utf-8")
+            self.assertIn(f'stage_contract_revision: "{sc_hash}"', content)
+
+    def test_idempotent_second_run_reports_no_changes(self) -> None:
+        fake = FakeRootBuilder(self.root, as_git_repo=True)
+        fake.write_stage_contract()
+        fake.write_manifest()
+        fake.write_all_templates()
+        fake.write_repo_config()
+        run_git(self.root, "add", "-A")
+        run_git(self.root, "commit", "-q", "-m", "add stage contract")
+        first = self._run_stamp(self.root)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        second = self._run_stamp(self.root)
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertIn("No changes needed", second.stdout)
+
+    def test_refuses_on_dirty_stage_contract(self) -> None:
+        fake = FakeRootBuilder(self.root, as_git_repo=True)
+        fake.write_stage_contract()
+        fake.write_manifest()
+        fake.write_all_templates()
+        fake.write_repo_config()
+        run_git(self.root, "add", "-A")
+        run_git(self.root, "commit", "-q", "-m", "add stage contract")
+        contract_path = fake.plugin_root / "references" / "STAGE_CONTRACT.yaml"
+        contract_path.write_text(
+            contract_path.read_text(encoding="utf-8") + "\n# dirty edit\n", encoding="utf-8"
+        )
+        result = self._run_stamp(self.root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("uncommitted changes", result.stderr)
+
+    def test_refuses_without_git_history(self) -> None:
+        fake = FakeRootBuilder(self.root, as_git_repo=False)
+        fake.write_stage_contract()
+        fake.write_manifest()
+        fake.write_all_templates()
+        fake.write_repo_config()
+        result = self._run_stamp(self.root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("REFUSED", result.stderr)
+
+    def test_end_to_end_stamp_then_generate_reports_no_drift(self) -> None:
+        fake = FakeRootBuilder(self.root, as_git_repo=True)
+        skill_hash = fake.commit_hash_for(
+            Path("tooling/claude-marketplace/plugins/negotiation-ai-sdlc/skills/capture-intent/SKILL.md")
+        )
+        fake.write_stage_contract(ci_hash=skill_hash)
+        fake.write_manifest()
+        fake.write_all_templates()
+        fake.write_repo_config()
+        run_git(self.root, "add", "-A")
+        run_git(self.root, "commit", "-q", "-m", "stage contract with real skill hash")
+        result = self._run_stamp(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        run_git(self.root, "add", "-A")
+        run_git(self.root, "commit", "-q", "-m", "stamp templates")
+        code, out, err = generate(self.root, "20269999-brand-new", "capture-intent")
+        self.assertEqual(code, 0, err)
+        content = Path(out.strip()).read_text(encoding="utf-8")
+        self.assertIn("drift_warning: false", content)
+        self.assertIn("drift_details: []", content)
 
 
 if __name__ == "__main__":

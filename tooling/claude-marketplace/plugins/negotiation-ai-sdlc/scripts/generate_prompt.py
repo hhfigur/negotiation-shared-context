@@ -36,6 +36,13 @@ VALIDATE_CHANGE_REL = Path("sdlc/scripts/validate_change.py")
 REPO_CONFIG_REL = Path(".sdlc/config.local.yaml")
 
 CONTEXT_SLOT_RE = re.compile(r"\{\{context:([^:}]+):([^:}]+)\}\}")
+# RF-004 remediation (deterministic-remediation fast path, authorized 2026-09-09): a stage
+# identifier must look like one before it is ever compared against the Stage Contract's keys
+# or interpolated into an output filename — mirrors CHANGE_ID_RE's placement and intent. This
+# does not replace the dict-membership check against `stages` below (that remains the sole
+# eligibility authority); it is a defense-in-depth format guard applied earlier, so no
+# path-like value (`../..`, `foo/bar`, absolute paths) ever reaches a filesystem-derived string.
+STAGE_ID_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 SECTION_HEADINGS = (
     "## Stage purpose",
     "## Selected embedded context",
@@ -133,6 +140,48 @@ def split_triple(entry: str, lineno_context: str) -> tuple[str, str, str]:
     return parts[0], parts[1], parts[2]
 
 
+def accepted_values(expected_spec: str) -> tuple[str, ...]:
+    """RF-001 remediation (deterministic-remediation fast path, authorized 2026-09-09).
+
+    A required_artifacts triple's value component may name more than one explicit, literal
+    accepted value, separated by `|` (e.g. `pass|pass_with_limitations`). This is a
+    generalization of exact-match, not a truthiness rule: the actual value must still equal
+    one of these named literals exactly (case-insensitively — see `normalize_value`); no
+    prefix/substring/prose inference is performed. A spec with no `|` is just a one-element
+    tuple, so every existing single-value entry keeps its exact prior semantics.
+    """
+    return tuple(normalize_value(v) for v in expected_spec.split("|") if v.strip())
+
+
+def normalize_value(value: str) -> str:
+    """Case-fold a gate value for comparison, matching sdlc/scripts/validate_change.py's own
+    `normalized()` convention (already used for these same fields elsewhere in this pipeline:
+    e.g. its verification-result and review-recommendation checks) — not a new convention
+    invented here."""
+    return value.strip().lower()
+
+
+def resolve_contained(base: Path, rel: str, description: str) -> Path:
+    """RF-003 remediation (deterministic-remediation fast path, authorized 2026-09-09).
+
+    Resolve `rel` under `base` and refuse if the result would escape `base` — whether via an
+    absolute-path override (Python's `Path.__truediv__` silently discards `base` when `rel` is
+    absolute), a `..` traversal, or a symlink component that resolves outside `base`. `base`
+    itself is not required to exist for this check; `rel` need not exist either (existence is
+    checked separately by the caller) — only path *containment* is verified here.
+    """
+    candidate = base / rel
+    resolved = candidate.resolve(strict=False)
+    base_resolved = base.resolve(strict=False)
+    try:
+        resolved.relative_to(base_resolved)
+    except ValueError:
+        raise RefusalError(
+            f"{description} path {rel!r} escapes its authorized root ({base_resolved})"
+        )
+    return resolved
+
+
 def git_output(root: Path, args: list[str]) -> tuple[bool, str]:
     """Run a git command with cwd=root. Returns (available, stdout) — available=False on any
     failure (git missing, no history, not a repo) rather than raising, since drift detection
@@ -222,6 +271,12 @@ def main() -> int:
                 f"(expected {vc.CHANGE_ID_RE.pattern!r}) — refused before resolving any path"
             )
 
+        if not STAGE_ID_RE.fullmatch(args.stage):
+            raise RefusalError(
+                f"stage '{args.stage}' is not a valid stage identifier "
+                f"(expected {STAGE_ID_RE.pattern!r}) — refused before resolving any path"
+            )
+
         stage_contract_path = root / STAGE_CONTRACT_REL
         if not stage_contract_path.is_file():
             raise RefusalError(f"Stage Contract not found at {STAGE_CONTRACT_REL}")
@@ -265,7 +320,7 @@ def main() -> int:
         resolved_fields: dict[tuple[str, str], str] = {}
         for entry in contract_entry["required_artifacts"]:
             art_path, field, expected_value = split_triple(entry, f"stage '{args.stage}'")
-            artifact_file = change_dir / art_path
+            artifact_file = resolve_contained(change_dir, art_path, "required artifact")
             if not artifact_file.is_file():
                 raise RefusalError(f"required artifact '{art_path}' does not exist for this change")
             try:
@@ -274,9 +329,11 @@ def main() -> int:
                 raise RefusalError(f"could not parse frontmatter of '{art_path}': {exc}") from exc
             actual_value = frontmatter.get(field)
             actual_str = "true" if actual_value is True else ("false" if actual_value is False else str(actual_value))
-            if actual_str != expected_value:
+            expected = accepted_values(expected_value)
+            if normalize_value(actual_str) not in expected:
                 raise RefusalError(
-                    f"required gate not passed: '{art_path}' {field} is '{actual_str}', need '{expected_value}'"
+                    f"required gate not passed: '{art_path}' {field} is '{actual_str}', "
+                    f"need one of {list(expected)!r}"
                 )
             resolved_fields[(art_path, field)] = actual_str
             upstream_artifacts.append(
@@ -325,7 +382,7 @@ def main() -> int:
                 f"'{missing_manifest[0]}'"
             )
 
-        template_path = root / TEMPLATES_DIR_REL / manifest_entry["template"]
+        template_path = resolve_contained(root / TEMPLATES_DIR_REL, manifest_entry["template"], "template")
         if not template_path.is_file():
             raise RefusalError(f"no template registered for stage '{args.stage}'")
 

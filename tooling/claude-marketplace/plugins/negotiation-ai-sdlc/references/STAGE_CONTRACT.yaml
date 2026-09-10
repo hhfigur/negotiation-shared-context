@@ -52,14 +52,14 @@ stages:
   review-change:
     paired_skill: skills/review-change/SKILL.md
     paired_skill_revision: "a75bd422235576d49583a8728340980fcb7a7692"
-    required_artifacts: [verification.md:result:PASS]
+    required_artifacts: [verification.md:result:pass|pass_with_limitations]
     context_class: repository_evidence
     output_artifact: review.md
     assurance_agents: [change-reviewer, traceability-auditor]
   release:
     paired_skill: none
     paired_skill_revision: none
-    required_artifacts: [review.md:gate_recommendation:APPROVE]
+    required_artifacts: [review.md:gate_recommendation:approve|conditional_approval]
     context_class: none
     output_artifact: release.md
     assurance_agents: []

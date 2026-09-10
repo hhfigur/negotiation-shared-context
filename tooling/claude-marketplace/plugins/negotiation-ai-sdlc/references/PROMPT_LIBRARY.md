@@ -38,7 +38,22 @@ stages:
     assurance_agents: [agent-name, ...]  # empty list if none
 ```
 
-`required_artifacts` entries are flat `path:field:value` strings — no nested structures.
+`required_artifacts` entries are flat `path:field:value` strings — no nested structures. `value`
+may itself name more than one explicit, literal accepted value separated by `|` (e.g.
+`pass|pass_with_limitations`) — this is a generalization of exact-match, never a truthiness
+rule: the artifact's actual field value must still equal one of the named literals exactly
+(compared case-insensitively, matching `sdlc/scripts/validate_change.py`'s own `normalized()`
+convention for these same fields). `review-change` and `release` use this to accept the
+canonical positive lifecycle vocabulary already established by `validate_change.py` itself
+(`pass`/`pass_with_limitations` for verification results; `approve`/`conditional_approval` for
+review recommendations) rather than a single hardcoded spelling — see RF-001 in this change's
+`traceability.yaml`.
+
+All `manifest.yaml`-sourced (`template`) and `STAGE_CONTRACT.yaml`-sourced (`required_artifacts`
+path component) filesystem paths are resolved and checked for containment under their intended
+root (`resolve_contained` in `generate_prompt.py`) before any read — an absolute-path override,
+`..` traversal, or symlink escape refuses generation rather than silently reading outside the
+authorized directory. See RF-003/RF-004 in this change's `traceability.yaml`.
 
 ## `manifest.yaml` schema
 
@@ -94,3 +109,21 @@ architecture cannot remove without a semantic step. Review a template's body aga
 matching `STAGE_CONTRACT.yaml` entry whenever that entry changes — Link 2's drift warning
 surfaces exactly this case at generation time, but does not by itself prove the prose still
 matches.
+
+## Required maintenance step: stamping Link 2 after a `STAGE_CONTRACT.yaml` change
+
+A template's `stage_contract_revision` can only ever record the hash of a commit that has
+already happened — it cannot predict the hash of a commit still being authored (which would
+include the very template edit needed to record that hash). Because of this, whenever a commit
+changes `STAGE_CONTRACT.yaml`, Link 2 will report drift for every template until a deterministic
+**follow-up** step runs:
+
+1. Commit the `STAGE_CONTRACT.yaml` change (with or without other non-template files).
+2. Run `scripts/stamp_stage_contract_revision.py <shared-context-root>` — it reads
+   `STAGE_CONTRACT.yaml`'s current committed hash (refusing if it is uncommitted or has no
+   history yet) and rewrites every template's `stage_contract_revision` frontmatter line to
+   match, in place. Idempotent: re-running with nothing to change reports so and edits nothing.
+3. Commit the templates it changed, as a small, separate follow-up commit.
+
+This is a deliberate maintainer action, not something `generate_prompt.py` or any lifecycle
+Skill runs automatically — see RF-002 in this change's `traceability.yaml`.

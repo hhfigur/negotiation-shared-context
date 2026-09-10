@@ -197,6 +197,30 @@ class FakeRootBuilder:
             MANIFEST_TEMPLATE, encoding="utf-8"
         )
 
+    def use_real_stage_contract_and_manifest(self) -> None:
+        """RF-005 remediation: copy the ACTUAL shipped STAGE_CONTRACT.yaml, manifest.yaml, and
+        every real template byte-for-byte from this repository, instead of re-typing a
+        synthetic subset in test code. This is what lets AllStageCoverageTests exercise the
+        real, current contract for all 9 stages rather than a hand-maintained duplicate that
+        could silently drift from what actually ships. Paired SKILL.md files are deliberately
+        not stubbed here: generate_prompt.py never requires them to exist for eligibility —
+        only for (non-blocking) drift detection, which this test class does not exercise."""
+        real_plugin_root = (
+            REAL_ROOT / "tooling" / "claude-marketplace" / "plugins" / "negotiation-ai-sdlc"
+        )
+        shutil.copy(
+            real_plugin_root / "references" / "STAGE_CONTRACT.yaml",
+            self.plugin_root / "references" / "STAGE_CONTRACT.yaml",
+        )
+        shutil.copy(
+            real_plugin_root / "prompt-library" / "sdlc" / "manifest.yaml",
+            self.plugin_root / "prompt-library" / "sdlc" / "manifest.yaml",
+        )
+        for template_path in (real_plugin_root / "prompt-library" / "sdlc").glob("*.md"):
+            shutil.copy(
+                template_path, self.plugin_root / "prompt-library" / "sdlc" / template_path.name
+            )
+
     def write_template(self, stage: str, **kwargs) -> None:
         (self.plugin_root / "prompt-library" / "sdlc" / f"{stage}.md").write_text(
             template_text(stage, **kwargs), encoding="utf-8"
@@ -231,6 +255,18 @@ class FakeRootBuilder:
             encoding="utf-8",
         )
         return path
+
+
+def write_gate_artifact(fake: "FakeRootBuilder", change_id: str, filename: str, field: str, value: str) -> Path:
+    """RF-005: write the minimal artifact generate_prompt.py itself needs to evaluate one
+    required_artifacts gate check — just the one named field, nothing else. generate_prompt.py's
+    own frontmatter read (vc.parse_frontmatter) never requires an `artifact:`/heading-shaped
+    body like validate_change.py's stricter CLI validator does, so this stays deliberately
+    minimal rather than duplicating that unrelated contract."""
+    d = fake.change_dir(change_id)
+    path = d / filename
+    path.write_text(f"---\n{field}: {value}\n---\n\n# stub\n", encoding="utf-8")
+    return path
 
 
 def generate(root: Path, change_id: str, stage: str) -> tuple[int, str, str]:
@@ -854,6 +890,213 @@ class StampScriptTests(unittest.TestCase):
         content = Path(out.strip()).read_text(encoding="utf-8")
         self.assertIn("drift_warning: false", content)
         self.assertIn("drift_details: []", content)
+
+
+class AllStageCoverageTests(unittest.TestCase):
+    """RF-005 remediation regression coverage.
+
+    Exercises the REAL, shipped STAGE_CONTRACT.yaml/manifest.yaml/templates (copied
+    byte-for-byte via FakeRootBuilder.use_real_stage_contract_and_manifest, not re-typed here)
+    for every one of the 9 canonical stages, so a future change to any stage's real
+    required_artifacts/context_class is exercised by this suite rather than only by a separate,
+    hand-maintained synthetic fixture like the one GenerationTests/DriftTests use.
+
+    EXPECTED_REQUIREMENTS/EXPECTED_CONTEXT_CLASS below are this test's own independent,
+    hardcoded semantic expectation of what each stage's gate should require. This is what
+    lets the suite catch an incorrect required status/value in the real file: every gated
+    stage is also tested with SENTINEL — a value that must never be accepted — and the real
+    file's accepted-value set is asserted to equal exactly what this test expects, not merely
+    assumed from whatever the file currently says. If someone weakens or removes a gate check
+    in STAGE_CONTRACT.yaml, either the structural assertion or the SENTINEL refusal fails.
+    """
+
+    EXPECTED_CONTEXT_CLASS: dict[str, str] = {
+        "capture-intent": "none",
+        "create-spec": "repository_evidence",
+        "create-plan": "repository_evidence",
+        "implement-change": "repository_evidence",
+        "diagnose-bug": "repository_evidence",
+        "fix-diagnosed-bug": "repository_evidence",
+        "verify-change": "repository_evidence",
+        "review-change": "repository_evidence",
+        "release": "none",
+    }
+
+    # stage -> [(artifact_path, field, (accepted_value, ...)), ...]
+    EXPECTED_REQUIREMENTS: dict[str, list[tuple[str, str, tuple[str, ...]]]] = {
+        "capture-intent": [],
+        "create-spec": [("intent.md", "status", ("accepted",))],
+        "create-plan": [
+            ("intent.md", "status", ("accepted",)),
+            ("spec.md", "status", ("accepted",)),
+        ],
+        "implement-change": [("plan.md", "status", ("accepted",))],
+        "diagnose-bug": [],
+        "fix-diagnosed-bug": [("debug-evidence.md", "fix_authorized", ("true",))],
+        "verify-change": [("plan.md", "status", ("accepted",))],
+        "review-change": [("verification.md", "result", ("pass", "pass_with_limitations"))],
+        "release": [("review.md", "gate_recommendation", ("approve", "conditional_approval"))],
+    }
+
+    SENTINEL = "definitely_not_an_accepted_value"
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.fake = FakeRootBuilder(self.root)
+        self.fake.use_real_stage_contract_and_manifest()
+        self.fake.write_repo_config()
+
+        vc_spec = importlib.util.spec_from_file_location(
+            "vc_coverage", self.root / "sdlc" / "scripts" / "validate_change.py"
+        )
+        vc = importlib.util.module_from_spec(vc_spec)
+        vc_spec.loader.exec_module(vc)
+        contract_text = (
+            self.fake.plugin_root / "references" / "STAGE_CONTRACT.yaml"
+        ).read_text(encoding="utf-8")
+        self.real_stages = gp.parse_stage_yaml(contract_text, vc.parse_simple_scalar)["stages"]
+
+    def test_stage_set_matches_expectation(self) -> None:
+        # Canary: a 10th real stage (or a renamed/removed one) must fail this test loudly,
+        # not be silently skipped by the data-driven loops below.
+        self.assertEqual(set(self.real_stages.keys()), set(self.EXPECTED_REQUIREMENTS.keys()))
+        self.assertEqual(len(self.EXPECTED_REQUIREMENTS), 9)
+
+    def _assert_real_matches_expected(self, stage: str) -> list[tuple[str, str, tuple[str, ...]]]:
+        expected_reqs = self.EXPECTED_REQUIREMENTS[stage]
+        real_entry = self.real_stages[stage]
+        self.assertEqual(
+            self.EXPECTED_CONTEXT_CLASS[stage], real_entry["context_class"],
+            f"{stage}: context_class drifted from expectation",
+        )
+        real_reqs = [gp.split_triple(e, stage) for e in real_entry["required_artifacts"]]
+        self.assertEqual(
+            len(real_reqs), len(expected_reqs),
+            f"{stage}: number of required_artifacts entries drifted from expectation",
+        )
+        for (rp, rf, rv), (ep, ef, ev) in zip(real_reqs, expected_reqs):
+            self.assertEqual((rp, rf), (ep, ef), f"{stage}: required artifact/field drifted")
+            self.assertEqual(
+                set(gp.accepted_values(rv)), set(ev),
+                f"{stage}: accepted-value set for {rp}:{rf} drifted from expectation",
+            )
+        return expected_reqs
+
+    def test_all_nine_stages_generate_successfully(self) -> None:
+        for stage in self.EXPECTED_REQUIREMENTS:
+            with self.subTest(stage=stage):
+                expected_reqs = self._assert_real_matches_expected(stage)
+                change_id = f"20269000-cov-{stage.replace('-', '')}"
+                if stage != "capture-intent":
+                    self.fake.change_dir(change_id)
+
+                written: list[tuple[Path, str]] = []
+                for path, field, accepted in expected_reqs:
+                    artifact_path = write_gate_artifact(self.fake, change_id, path, field, accepted[0])
+                    written.append((artifact_path, artifact_path.read_text(encoding="utf-8")))
+
+                code, out, err = generate(self.root, change_id, stage)
+                self.assertEqual(code, 0, err)
+                content = Path(out.strip()).read_text(encoding="utf-8")
+
+                # Correct template selected + correct provenance stage/template values.
+                self.assertIn(f'stage: "{stage}"', content)
+                self.assertIn(f'template_id: "{stage}"', content)
+                self.assertIn("template_revision:", content)
+
+                # Output is DERIVED / NON-CANONICAL.
+                self.assertIn("DERIVED / NON-CANONICAL", content)
+
+                # Correct required-artifact/gate checks applied — reflected in provenance.
+                if expected_reqs:
+                    for path, _field, _accepted in expected_reqs:
+                        self.assertIn(f"`{path}`", content)
+                else:
+                    self.assertIn("None required for this stage.", content)
+
+                # No canonical artifact modified.
+                for artifact_path, before in written:
+                    self.assertEqual(before, artifact_path.read_text(encoding="utf-8"))
+
+                print(f"[stage-coverage] {stage}: generate OK, gate={expected_reqs or 'none'}")
+
+    def test_sentinel_value_refused_for_every_gated_requirement(self) -> None:
+        for stage, expected_reqs in self.EXPECTED_REQUIREMENTS.items():
+            if not expected_reqs:
+                continue
+            for sentinel_index in range(len(expected_reqs)):
+                with self.subTest(stage=stage, requirement_index=sentinel_index):
+                    change_id = f"20269000-neg-{stage.replace('-', '')}-{sentinel_index}"
+                    self.fake.change_dir(change_id)
+                    for i, (path, field, accepted) in enumerate(expected_reqs):
+                        value = self.SENTINEL if i == sentinel_index else accepted[0]
+                        write_gate_artifact(self.fake, change_id, path, field, value)
+                    code, out, err = generate(self.root, change_id, stage)
+                    self.assertEqual(code, 1)
+                    self.assertIn("required gate not passed", err)
+                    self.assertIn(expected_reqs[sentinel_index][0], err)
+
+    # --- explicit special-state coverage (also reachable via the data-driven loops above,
+    # named individually per the review requirement that these exact cases be visible) ---
+
+    def test_capture_intent_new_case_succeeds_without_existing_directory(self) -> None:
+        change_id = "20269000-new-capture-intent"
+        self.assertFalse((self.root / "sdlc" / "changes" / change_id).exists())
+        code, out, err = generate(self.root, change_id, "capture-intent")
+        self.assertEqual(code, 0, err)
+
+    def test_review_change_accepts_pass(self) -> None:
+        change_id = "20269000-review-pass"
+        write_gate_artifact(self.fake, change_id, "verification.md", "result", "pass")
+        code, out, err = generate(self.root, change_id, "review-change")
+        self.assertEqual(code, 0, err)
+
+    def test_review_change_accepts_pass_with_limitations(self) -> None:
+        change_id = "20269000-review-pwl"
+        write_gate_artifact(self.fake, change_id, "verification.md", "result", "pass_with_limitations")
+        code, out, err = generate(self.root, change_id, "review-change")
+        self.assertEqual(code, 0, err)
+
+    def test_release_accepts_approve(self) -> None:
+        change_id = "20269000-release-approve"
+        write_gate_artifact(self.fake, change_id, "review.md", "gate_recommendation", "approve")
+        code, out, err = generate(self.root, change_id, "release")
+        self.assertEqual(code, 0, err)
+
+    def test_release_accepts_conditional_approval(self) -> None:
+        change_id = "20269000-release-conditional"
+        write_gate_artifact(self.fake, change_id, "review.md", "gate_recommendation", "conditional_approval")
+        code, out, err = generate(self.root, change_id, "release")
+        self.assertEqual(code, 0, err)
+
+    def test_release_refuses_non_eligible_review_state(self) -> None:
+        change_id = "20269000-release-reject"
+        write_gate_artifact(self.fake, change_id, "review.md", "gate_recommendation", "reject")
+        code, out, err = generate(self.root, change_id, "release")
+        self.assertEqual(code, 1)
+        self.assertIn("required gate not passed", err)
+
+    def test_diagnose_bug_and_fix_diagnosed_bug_have_distinct_prerequisites(self) -> None:
+        # diagnose-bug: required_artifacts is empty -- only needs the change dir to exist
+        # (context_class: repository_evidence needs .sdlc/config.local.yaml, already present).
+        diag_id = "20269000-diagnose-only"
+        self.fake.change_dir(diag_id)
+        code, out, err = generate(self.root, diag_id, "diagnose-bug")
+        self.assertEqual(code, 0, err)
+
+        # fix-diagnosed-bug: requires debug-evidence.md:fix_authorized:true specifically --
+        # a bare existing change dir (diagnose-bug's whole prerequisite) is NOT sufficient.
+        fix_id = "20269000-fix-needs-evidence"
+        self.fake.change_dir(fix_id)
+        code, out, err = generate(self.root, fix_id, "fix-diagnosed-bug")
+        self.assertEqual(code, 1)
+        self.assertIn("does not exist for this change", err)
+
+        write_gate_artifact(self.fake, fix_id, "debug-evidence.md", "fix_authorized", "true")
+        code, out, err = generate(self.root, fix_id, "fix-diagnosed-bug")
+        self.assertEqual(code, 0, err)
 
 
 if __name__ == "__main__":

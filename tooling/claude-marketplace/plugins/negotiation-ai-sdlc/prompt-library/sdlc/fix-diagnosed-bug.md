@@ -1,7 +1,7 @@
 ---
 template_id: fix-diagnosed-bug
 version: "1.0.0"
-stage_contract_revision: null
+stage_contract_revision: "26f4d1b0715389f0c73381f5c4e5b4e7f7c4c43e"
 ---
 
 ## Stage purpose

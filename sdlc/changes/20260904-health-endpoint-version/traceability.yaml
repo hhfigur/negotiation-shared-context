@@ -1,0 +1,449 @@
+schema_version: 1
+change_id: "20260904-health-endpoint-version"
+title: "Expose application version from package.json in /api/health"
+status: active
+created: "2026-09-04"
+updated: "2026-09-07"
+artifacts:
+  intent: intent.md
+  specification: spec.md
+  plan: plan.md
+  debug_evidence: debug-evidence.md
+  verification: verification.md
+  review: review.md
+  release: release.md
+  outcome: null
+  incident: null
+repositories:
+  shared_context:
+    branch: null
+    commits: []
+    pull_requests: []
+  frontend:
+    logical_name: negotiation-Buddy
+    branch: null
+    commits: []
+    pull_requests: []
+  backend:
+    logical_name: NegotiationCoach-backend
+    branch: migration/ai-native-sdlc
+    commits: ["bc9644c31507f997385608cccb786b3d2564d135", "44f68581b8eb77755d555608815893976aa3e117"]
+    pull_requests: []
+requirements:
+  - id: FR-001
+    acceptance_criteria: [AC-001]
+    plan_steps: [BE-01, BE-02]
+    implementation:
+      - repository: backend
+        paths: [src/api/routes.ts]
+    tests:
+      - repository: backend
+        path: tests/api.test.ts
+        command: "ts-node --project tsconfig.test.json tests/api.test.ts"
+    evidence: [E-103, E-104, E-105, E-106, E-107, E-204, E-206, E-207, E-208, E-209]
+  - id: FR-002
+    acceptance_criteria: [AC-002]
+    plan_steps: [BE-02]
+    implementation:
+      - repository: backend
+        paths: [src/api/routes.ts]
+    tests:
+      - repository: backend
+        path: tests/api.test.ts
+        command: "ts-node --project tsconfig.test.json tests/api.test.ts"
+    evidence: [E-103, E-104, E-106, E-107, E-204, E-206, E-207]
+  - id: FR-003
+    acceptance_criteria: [AC-003]
+    plan_steps: [BE-01]
+    implementation:
+      - repository: backend
+        paths: [src/api/routes.ts]
+    tests: []
+    evidence: [E-103, E-104, E-203, E-204, E-205, E-206]
+  - id: FR-004
+    acceptance_criteria: [AC-001]
+    plan_steps: [BE-03]
+    implementation:
+      - repository: backend
+        paths: [tests/api.test.ts]
+    tests:
+      - repository: backend
+        path: tests/api.test.ts
+        command: "ts-node --project tsconfig.test.json tests/api.test.ts"
+    evidence: [E-106, E-107, E-207]
+  - id: FR-005
+    acceptance_criteria: [AC-002]
+    plan_steps: [BE-04]
+    implementation:
+      - repository: backend
+        paths: [docs/api-catalog.md]
+    tests: []
+    evidence: [E-210, E-501, E-502, E-602, E-603, E-604]
+  - id: NFR-001
+    acceptance_criteria: [AC-003]
+    plan_steps: [BE-01, BE-02]
+    implementation:
+      - repository: backend
+        paths: [src/api/routes.ts]
+    tests: []
+    evidence: [E-103, E-104, E-204, E-206]
+  - id: NFR-002
+    acceptance_criteria: [AC-004]
+    plan_steps: [BE-01]
+    implementation:
+      - repository: backend
+        paths: [src/api/routes.ts]
+    tests: []
+    evidence: [E-210]
+  - id: NFR-003
+    acceptance_criteria: [AC-004]
+    plan_steps: []
+    implementation: []
+    tests: []
+    evidence: [E-108, E-210]
+  - id: NFR-004
+    acceptance_criteria: [AC-004]
+    plan_steps: [BE-01]
+    implementation:
+      - repository: backend
+        paths: [src/api/routes.ts]
+    tests:
+      - repository: backend
+        path: tests/appVersionGuard.test.ts
+        command: "ts-node --project tsconfig.test.json tests/appVersionGuard.test.ts"
+    evidence: [E-210, E-401, E-402, E-405, E-406]
+# Example entry:
+# - id: FR-001
+#   acceptance_criteria: [AC-001]
+#   plan_steps: [FE-01, BE-01]
+#   implementation:
+#     - repository: frontend
+#       paths: [src/example.ts]
+#   tests:
+#     - repository: frontend
+#       path: src/example.test.ts
+#       command: npm test -- example
+#   evidence: [E-001]
+evidence:
+  - id: E-101
+    type: test
+    path_or_url: evidence/E-101-typecheck.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-102
+    type: test
+    path_or_url: evidence/E-102-build.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-103
+    type: manual
+    path_or_url: evidence/E-103-dev-mode-health-check.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-104
+    type: manual
+    path_or_url: evidence/E-104-prod-mode-health-check.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-105
+    type: manual
+    path_or_url: evidence/E-105-discriminating-version-bump-check.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-106
+    type: test
+    path_or_url: evidence/E-106-api-test-run-dev-mode.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-107
+    type: test
+    path_or_url: evidence/E-107-api-test-run-prod-mode.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-108
+    type: manual
+    path_or_url: evidence/E-108-containment-check.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-109
+    type: manual
+    path_or_url: evidence/E-109-implementation.patch
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-201
+    type: test
+    path_or_url: evidence/E-201-typecheck.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-202
+    type: test
+    path_or_url: evidence/E-202-build.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-203
+    type: manual
+    path_or_url: evidence/E-203-dev-server-stdout.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-204
+    type: manual
+    path_or_url: evidence/E-204-dev-curl.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-205
+    type: manual
+    path_or_url: evidence/E-205-prod-server-stdout.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-206
+    type: manual
+    path_or_url: evidence/E-206-prod-curl.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-207
+    type: test
+    path_or_url: evidence/E-207-api-test-run.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-208
+    type: manual
+    path_or_url: evidence/E-208-independent-verify-server-stdout.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-209
+    type: manual
+    path_or_url: evidence/E-209-independent-verify-curl.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-210
+    type: review
+    path_or_url: verification.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-301
+    type: test
+    path_or_url: evidence/E-301-fix-diff.patch
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-302
+    type: test
+    path_or_url: evidence/E-302-regression-test-run.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-303
+    type: test
+    path_or_url: evidence/E-303-existing-health-tests-postfix.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-304
+    type: manual
+    path_or_url: evidence/E-304-production-fail-fast-demonstration.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-305
+    type: test
+    path_or_url: evidence/E-305-fix-typecheck-build.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-306
+    type: manual
+    path_or_url: evidence/E-306-fix-containment-check.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-401
+    type: manual
+    path_or_url: evidence/E-401-fix-implementation.patch
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-402
+    type: test
+    path_or_url: evidence/E-402-appVersionGuard-test.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-403
+    type: test
+    path_or_url: evidence/E-403-typecheck.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-404
+    type: test
+    path_or_url: evidence/E-404-build.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-405
+    type: test
+    path_or_url: evidence/E-405-missing-version-run.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-406
+    type: test
+    path_or_url: evidence/E-406-invalid-version-run.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-408
+    type: manual
+    path_or_url: evidence/E-408-server-run.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-409
+    type: manual
+    path_or_url: evidence/E-409-health-curl.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-410
+    type: test
+    path_or_url: evidence/E-410-api-test-run.log
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-501
+    type: manual
+    path_or_url: evidence/E-501-f008-fix-diff.patch
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-502
+    type: manual
+    path_or_url: evidence/E-502-f008-validation.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-601
+    type: manual
+    path_or_url: evidence/E-601-full-working-tree.patch
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-602
+    type: manual
+    path_or_url: evidence/E-602-f008-live-line-check.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-603
+    type: manual
+    path_or_url: evidence/E-603-routes-diff-byte-identical.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+  - id: E-604
+    type: test
+    path_or_url: evidence/E-604-containment-and-typecheck.md
+    produced_at: "2026-09-07T00:00:00Z"
+    producer: verifier
+    result: pass
+# Example entry:
+# - id: E-001
+#   type: test
+#   path_or_url: evidence/test-output.txt
+#   produced_at: 2026-09-02T00:00:00Z
+#   producer: verifier
+#   result: pass
+risks: []
+findings:
+  - id: F-001
+    severity: MEDIUM
+    category: correctness
+    requirement_or_ac: [NFR-004, AC-002]
+    evidence: "src/api/routes.ts:33-40; root cause CONFIRMED (HIGH confidence, debug-evidence.md); fix applied under owner authorization 2026-09-07; independently re-verified in verification.md Round 2 (result PASS) via executed failure-injection (E-405 missing-version crash, E-406 invalid-type crash); disposition formally closed in review.md Round 3 (FINAL, gate_recommendation: APPROVE). Remediation committed at 44f68581b8eb77755d555608815893976aa3e117 (on top of the original implementation commit bc9644c31507f997385608cccb786b3d2564d135), not pushed."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: F-002
+    severity: LOW
+    category: maintainability
+    requirement_or_ac: []
+    evidence: "src/api/routes.ts:33-34 (bc9644c31507f997385608cccb786b3d2564d135)"
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: F-003
+    severity: LOW
+    category: testing
+    requirement_or_ac: []
+    evidence: "package.json test script; tests/api.test.ts not included"
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: F-004
+    severity: LOW
+    category: traceability
+    requirement_or_ac: []
+    evidence: "traceability.yaml artifacts.review (prior state)"
+    disposition: FIXED
+    disposition_owner: review-change (this session)
+  - id: F-005
+    severity: LOW
+    category: architecture
+    requirement_or_ac: []
+    evidence: "review.md F-005"
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: F-006
+    severity: LOW
+    category: security
+    requirement_or_ac: []
+    evidence: "review.md F-006"
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: F-007
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md F-007"
+    disposition: NOT_APPLICABLE
+    disposition_owner: n/a
+  - id: F-008
+    severity: LOW
+    category: traceability
+    requirement_or_ac: [FR-005]
+    evidence: "docs/api-catalog.md:54 corrected from src/api/routes.ts:68-70 to src/api/routes.ts:73-75, matching the verified implementation location; fix applied under explicit owner authorization 2026-09-07 with an explicit, scoped diagnosis-skip exception (root cause had no uncertainty — see debug-evidence.md 'F-008 — diagnosis exception'); independently re-verified twice (verification.md Round 3, and a standalone focused re-verification, both result PASS); disposition formally closed in review.md Round 3 (FINAL, gate_recommendation: APPROVE). Remediation committed at 44f68581b8eb77755d555608815893976aa3e117 (on top of the original implementation commit bc9644c31507f997385608cccb786b3d2564d135), not pushed."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: F-009
+    severity: LOW
+    category: correctness
+    requirement_or_ac: []
+    evidence: "src/api/routes.ts:38 — whitespace-only version string technically passes the guard; review.md F-009"
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+releases:
+  - id: REL-001
+    artifact: release.md
+    revision: "44f68581b8eb77755d555608815893976aa3e117"
+    decision: approved
+    decided_by: Maik
+    decided_at: "2026-09-07"
+    deployed: false
+    released_at: null
+outcomes: []

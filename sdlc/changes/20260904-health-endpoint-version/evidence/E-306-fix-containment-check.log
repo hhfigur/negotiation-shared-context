@@ -1,0 +1,19 @@
+$ git status --short
+ M src/api/routes.ts
+?? .sdlc/active-change.yaml
+?? tests/appVersionGuard.test.ts
+?? tests/fixtures/
+
+$ git diff --stat
+ src/api/routes.ts | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+$ git diff --stat package.json tsconfig.json tsconfig.test.json
+(empty — no changes)
+
+Producer: fix-diagnosed-bug skill, session 2026-09-07
+Result: PASS — the fix is contained to exactly src/api/routes.ts (the authorized boundary) plus
+two new, additive test artifacts (tests/appVersionGuard.test.ts, tests/fixtures/*.json). No
+dependency, package.json version, tsconfig, migration, frontend, or Supabase file touched.
+.sdlc/active-change.yaml is pre-existing SDLC bookkeeping from an earlier session turn, not part
+of this fix.

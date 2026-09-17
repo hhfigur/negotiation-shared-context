@@ -1,0 +1,17 @@
+[dotenv@17.3.1] injecting env (7) from .env -- tip: ⚙️  override existing env vars with { override: true }
+[dotenv@17.3.1] injecting env (0) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+[dotenv@17.3.1] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+/Volumes/MF_extern/app-workspace/negotiationcoach-backend/src/api/routes.ts:40
+  throw new Error('package.json is missing a valid non-empty "version" string');
+        ^
+Error: package.json is missing a valid non-empty "version" string
+    at Object.<anonymous> (/Volumes/MF_extern/app-workspace/negotiationcoach-backend/src/api/routes.ts:40:9)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module.m._compile (/Volumes/MF_extern/app-workspace/negotiationcoach-backend/node_modules/ts-node/src/index.ts:1618:23)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Object.require.extensions.<computed> [as .ts] (/Volumes/MF_extern/app-workspace/negotiationcoach-backend/node_modules/ts-node/src/index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Function.Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+    at phase4 (/Volumes/MF_extern/app-workspace/negotiationcoach-backend/node_modules/ts-node/src/bin.ts:649:14)
+    at bootstrap (/Volumes/MF_extern/app-workspace/negotiationcoach-backend/node_modules/ts-node/src/bin.ts:95:10)

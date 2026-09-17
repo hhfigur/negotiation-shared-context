@@ -1,0 +1,12 @@
+=== App Version Guard Tests (F-001 regression) ===
+
+Test 1: missing "version" field → must throw
+  ✓ threw as expected
+
+Test 2: non-string "version" field → must throw
+  ✓ threw as expected
+
+Test 3: valid "version" field → must be accepted unchanged
+  ✓ accepted: 9.9.9-fixture 
+
+=== Alle Tests bestanden ✓ ===

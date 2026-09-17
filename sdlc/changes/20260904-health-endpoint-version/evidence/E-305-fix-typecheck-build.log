@@ -1,0 +1,16 @@
+$ npm run typecheck
+Producer: fix-diagnosed-bug skill, session 2026-09-07
+
+> negotiationcoach-backend@1.0.0 typecheck
+> tsc --noEmit
+
+Exit status: 0 (no output = no errors)
+
+$ npm run build
+
+> negotiationcoach-backend@1.0.0 build
+> tsc
+
+Exit status: 0 (no output = no errors)
+
+Both run against the post-fix working tree (src/api/routes.ts modified). Result: PASS

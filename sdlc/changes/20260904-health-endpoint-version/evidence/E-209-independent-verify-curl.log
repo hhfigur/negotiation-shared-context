@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 91
+ETag: W/"5b-ZdnTCOPgTCAOZxJl12Tt8KTW+UE"
+Date: Mon, 07 Sep 2026 10:01:18 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"ok","version":"1.0.0-independent-verify","timestamp":"2026-09-07T10:01:18.439Z"}

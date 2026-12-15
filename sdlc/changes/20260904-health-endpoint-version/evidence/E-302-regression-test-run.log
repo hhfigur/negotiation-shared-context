@@ -1,0 +1,23 @@
+$ npx ts-node --project tsconfig.test.json tests/appVersionGuard.test.ts
+Producer: fix-diagnosed-bug skill, session 2026-09-07
+Environment: negotiationcoach-backend, post-fix working tree (src/api/routes.ts modified, not yet committed)
+
+=== App Version Guard Tests (F-001 regression) ===
+
+Test 1: missing "version" field → must throw
+  ✓ threw as expected
+
+Test 2: non-string "version" field → must throw
+  ✓ threw as expected
+
+Test 3: valid "version" field → must be accepted unchanged
+  ✓ accepted: 9.9.9-fixture
+
+=== Alle Tests bestanden ✓ ===
+exit: 0
+
+Result: PASS. Unlike tests/api.test.ts's console.assert (which never throws), this test uses
+Node's built-in assert module (assert.throws / assert.strictEqual) — a real failure here would
+throw an AssertionError, print a stack trace, and produce a non-zero exit code. Exit 0 with no
+AssertionError text is genuine, discriminating evidence of a pass, not merely "the script ran to
+completion."

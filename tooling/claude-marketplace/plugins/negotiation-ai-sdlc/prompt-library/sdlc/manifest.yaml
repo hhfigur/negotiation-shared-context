@@ -1,0 +1,47 @@
+schema_version: 1
+stages:
+  capture-intent:
+    template: capture-intent.md
+    template_id: capture-intent
+    template_revision: "1.0.0"
+    paired_skill: skills/capture-intent/SKILL.md
+  create-spec:
+    template: create-spec.md
+    template_id: create-spec
+    template_revision: "1.0.0"
+    paired_skill: skills/create-spec/SKILL.md
+  create-plan:
+    template: create-plan.md
+    template_id: create-plan
+    template_revision: "1.0.0"
+    paired_skill: skills/create-plan/SKILL.md
+  implement-change:
+    template: implement-change.md
+    template_id: implement-change
+    template_revision: "1.0.0"
+    paired_skill: skills/implement-change/SKILL.md
+  diagnose-bug:
+    template: diagnose-bug.md
+    template_id: diagnose-bug
+    template_revision: "1.0.0"
+    paired_skill: skills/diagnose-bug/SKILL.md
+  fix-diagnosed-bug:
+    template: fix-diagnosed-bug.md
+    template_id: fix-diagnosed-bug
+    template_revision: "1.0.0"
+    paired_skill: skills/fix-diagnosed-bug/SKILL.md
+  verify-change:
+    template: verify-change.md
+    template_id: verify-change
+    template_revision: "1.0.0"
+    paired_skill: skills/verify-change/SKILL.md
+  review-change:
+    template: review-change.md
+    template_id: review-change
+    template_revision: "1.0.0"
+    paired_skill: skills/review-change/SKILL.md
+  release:
+    template: release.md
+    template_id: release
+    template_revision: "1.0.0"
+    paired_skill: none

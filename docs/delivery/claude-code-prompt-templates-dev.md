@@ -6,6 +6,11 @@
 **Status:** Active
 **Last updated:** 2026-07-16 — Template 2b-DEV: Acceptance-Abschnitt um verify-loop-Pflicht ergänzt (ADR-011)
 
+> **LEGACY / SUPERSEDED_FOR_NEW_SDLC** (as of change `20260908-sdlc-prompt-templates`): the
+> `negotiation-ai-sdlc` Prompt Library is canonical for new SDLC-managed lifecycle prompts. This
+> document remains for historical reference and for the still-active workflow it already
+> describes; it is not modified or removed by this change.
+
 ---
 
 ## Purpose

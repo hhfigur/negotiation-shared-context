@@ -1,0 +1,23 @@
+$ git status --short
+ M docs/api-catalog.md
+ M src/api/routes.ts
+ M tests/api.test.ts
+?? .sdlc/active-change.yaml
+
+$ git diff --stat
+ docs/api-catalog.md |  3 ++-
+ src/api/routes.ts   | 10 +++++++++-
+ tests/api.test.ts   |  8 +++++++-
+ 3 files changed, 18 insertions(+), 3 deletions(-)
+
+$ git status --ignored --short | grep dist
+!! dist/
+
+Producer: implement-change skill, session 2026-09-07
+Result: PASS (AC-004) — exactly the three files planned in plan.md's BE-01/BE-03/BE-04 are
+modified (BE-01 and BE-02 both land in src/api/routes.ts, hence one diff entry for both).
+package.json shows no diff (dependency/version-field change was tested and reverted — see
+E-105). tsconfig.json and tsconfig.test.json are untouched. No supabase/migrations/*.sql file
+was added. dist/ is present only as a git-ignored build artifact from E-102/E-104, not a tracked
+change. .sdlc/active-change.yaml is pre-existing SDLC bookkeeping from a prior session turn, not
+part of this implementation.

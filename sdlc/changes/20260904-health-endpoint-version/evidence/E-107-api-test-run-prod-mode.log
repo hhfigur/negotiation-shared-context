@@ -1,0 +1,36 @@
+$ npx ts-node --project tsconfig.test.json tests/api.test.ts
+Producer: implement-change skill, session 2026-09-07
+Environment: negotiationcoach-backend, compiled production server (node dist/api/routes.js, via npm start) running on port 3001
+
+=== API Tests ===
+
+Test 1: GET /api/health
+  ✓ Status: ok | Version: 1.0.0
+
+Test 2: POST /api/analyze ohne Token → 401
+  ✓ Status: 401 | Code: AUTH_ERROR
+
+Test 3: POST /api/analyze mit ungültigem Token → 401
+  ✓ Status: 401 | Code: AUTH_ERROR
+
+Test 4: POST /api/enrich ohne Token → 401
+  ✓ Status: 401
+
+Test 5: GET /api/sessions/123 ohne Token → 401
+  ✓ Status: 401
+
+Test 6: POST /api/chat ohne Token → 401
+  ✓ Status: 401 | Code: AUTH_ERROR
+
+Test 7: POST /api/plan ohne Token → 401
+  ✓ Status: 401 | Code: AUTH_ERROR
+
+Test 8: GET /api/health ohne Token → 200 (ungated)
+  ✓ Status: 200
+
+=== Alle Tests bestanden ✓ ===
+
+Inspection result: no "Assertion failed" line present. Confirms AC-001/AC-002/AC-003 parity
+between dev and compiled production execution.
+
+Result: PASS

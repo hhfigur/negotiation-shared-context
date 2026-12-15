@@ -1,0 +1,83 @@
+diff --git a/docs/api-catalog.md b/docs/api-catalog.md
+index a1aad27..d50d5c8 100644
+--- a/docs/api-catalog.md
++++ b/docs/api-catalog.md
+@@ -51,7 +51,7 @@
+ ## Route Details
+ 
+ ### GET /api/health
+-**File:** `src/api/routes.ts:70`
++**File:** `src/api/routes.ts:68-70`
+ **Auth:** None
+ **Returns:**
+ ```json
+@@ -61,6 +61,7 @@
+   "timestamp": "<ISO string>"
+ }
+ ```
++_Note: `version` is illustrative — the actual value reflects the running application's `package.json` version, not a fixed literal._
+ 
+ ---
+ 
+diff --git a/src/api/routes.ts b/src/api/routes.ts
+index 7651b01..bf3016f 100644
+--- a/src/api/routes.ts
++++ b/src/api/routes.ts
+@@ -1,6 +1,8 @@
+ import express from 'express';
+ import cors from 'cors';
+ import dotenv from 'dotenv';
++import fs from 'fs';
++import path from 'path';
+ import Anthropic from '@anthropic-ai/sdk';
+ import { analyzeNegotiation } from '../layer1/index';
+ import { enrichWithMarketData } from '../layer2/index';
+@@ -28,6 +30,12 @@ import { selectModel, MAX_TOKENS, MODELS } from '../utils/modelRouter';
+ 
+ dotenv.config();
+ 
++// Read once at module load; deliberately no fallback — a missing/unreadable/malformed
++// package.json should crash startup loudly, not silently report a wrong version.
++const APP_VERSION: string = JSON.parse(
++  fs.readFileSync(path.join(__dirname, '../../package.json'), 'utf-8')
++).version;
++
+ const ALLOWED_ORIGINS = [
+   'https://negotiation-buddy.onrender.com',
+ ];
+@@ -58,7 +66,7 @@ const router = express.Router();
+ // ─── GET /api/health ──────────────────────────────────────────────────────────
+ 
+ router.get('/health', (_req, res) => {
+-  res.json({ status: 'ok', version: '1.0.0', timestamp: new Date().toISOString() });
++  res.json({ status: 'ok', version: APP_VERSION, timestamp: new Date().toISOString() });
+ });
+ 
+ // ─── POST /api/chat ───────────────────────────────────────────────────────────
+diff --git a/tests/api.test.ts b/tests/api.test.ts
+index 186c7b5..d0d885c 100644
+--- a/tests/api.test.ts
++++ b/tests/api.test.ts
+@@ -4,7 +4,13 @@
+  * Setzt einen laufenden Server auf PORT 3001 voraus.
+  */
+ 
++import fs from 'fs';
++import path from 'path';
++
+ const BASE = 'http://localhost:3001/api';
++const EXPECTED_VERSION: string = JSON.parse(
++  fs.readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
++).version;
+ 
+ async function get(path: string): Promise<Response> {
+   return fetch(`${BASE}${path}`);
+@@ -30,7 +36,7 @@ async function run(): Promise<void> {
+   const health = await healthRes.json() as { status: string; version: string };
+   console.assert(healthRes.status === 200, 'Health status should be 200');
+   console.assert(health.status === 'ok', 'Health body.status should be ok');
+-  console.assert(health.version === '1.0.0', 'Health body.version should be 1.0.0');
++  console.assert(health.version === EXPECTED_VERSION, `Health body.version should be ${EXPECTED_VERSION}`);
+   console.log('  ✓ Status:', health.status, '| Version:', health.version, '\n');
+ 
+   // ── 2. Analyze ohne Auth → 401 ───────────────────────────────────────────────

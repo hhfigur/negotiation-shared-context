@@ -1,0 +1,13 @@
+diff --git a/docs/api-catalog.md b/docs/api-catalog.md
+index d50d5c8..2dbd464 100644
+--- a/docs/api-catalog.md
++++ b/docs/api-catalog.md
+@@ -51,7 +51,7 @@
+ ## Route Details
+
+ ### GET /api/health
+-**File:** `src/api/routes.ts:68-70`
++**File:** `src/api/routes.ts:73-75`
+ **Auth:** None
+ **Returns:**
+ ```json

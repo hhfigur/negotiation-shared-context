@@ -1,0 +1,629 @@
+schema_version: 1
+change_id: "20260908-sdlc-prompt-templates"
+title: "SDLC Prompt Template Generation"
+status: active
+created: "2026-09-08"
+updated: "2026-09-10"
+artifacts:
+  intent: intent.md
+  specification: spec.md
+  plan: plan.md
+  debug_evidence: debug-evidence.md
+  verification: verification.md
+  review: review.md
+  release: null
+  outcome: null
+  incident: null
+repositories:
+  shared_context:
+    branch: main
+    commits: ["b55ddb4752f80d05d88826f593fbf6d723f6589c", "26f4d1b0715389f0c73381f5c4e5b4e7f7c4c43e", "a870c543aed473bdeacc2e2bff6eebcb65ead723", "dc719b20b5cde917fe4dfdeafa67182d73d7e7ad"]
+    pull_requests: []
+  frontend:
+    logical_name: negotiation-Buddy
+    branch: null
+    commits: []
+    pull_requests: []
+  backend:
+    logical_name: NegotiationCoach-backend
+    branch: null
+    commits: []
+    pull_requests: []
+requirements:
+  - id: FR-001
+    acceptance_criteria: [AC-002]
+    plan_steps: [SC-03a, SC-04]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/references/STAGE_CONTRACT.yaml, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/manifest.yaml]
+    tests: [test_stage_contract_loads_all_stages]
+    evidence: [E-202]
+  - id: FR-002
+    acceptance_criteria: [AC-002]
+    plan_steps: [SC-05]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/capture-intent.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/create-spec.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/create-plan.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/implement-change.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/diagnose-bug.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/fix-diagnosed-bug.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/verify-change.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/review-change.md, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/prompt-library/sdlc/release.md]
+    tests: [test_generation_valid_create_spec, test_generation_valid_create_plan, test_generation_valid_verify_change, test_generation_capture_intent_new]
+    evidence: [E-202, E-208]
+  - id: FR-002a
+    acceptance_criteria: [AC-002]
+    plan_steps: [SC-03a, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_stage_contract_loads_all_stages]
+    evidence: [E-202]
+  - id: FR-003
+    acceptance_criteria: [AC-001]
+    plan_steps: [SC-03a, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_refuse_unknown_change, test_refuse_unaccepted_prerequisite]
+    evidence: [E-201]
+  - id: FR-004
+    acceptance_criteria: [AC-003]
+    plan_steps: [SC-03, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [.gitignore, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_generated_prompt_gitignore_pattern, test_no_canonical_mutation]
+    evidence: [E-203]
+  - id: FR-005
+    acceptance_criteria: [AC-002]
+    plan_steps: [SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_generation_valid_create_spec, test_drift_provenance_structurally_valid_no_drift, test_drift_provenance_structurally_valid_with_drift]
+    evidence: [E-202]
+  - id: FR-006
+    acceptance_criteria: [AC-004]
+    plan_steps: [SC-06, SC-09]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_deterministic_regeneration]
+    evidence: [E-204]
+  - id: FR-007
+    acceptance_criteria: [AC-008]
+    plan_steps: [SC-03a, SC-05, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_refuse_unauthorized_context_slot]
+    evidence: [E-208]
+  - id: FR-008
+    acceptance_criteria: [AC-005]
+    plan_steps: [SC-01, SC-02, SC-03a, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [.sdlc/config.local.yaml, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_repository_boundary_not_read, test_refuse_missing_repository_config]
+    evidence: [E-205]
+  - id: FR-009
+    acceptance_criteria: [AC-006]
+    plan_steps: [SC-03a, SC-05, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_drift_warning_skill_vs_stage_contract_hash_mismatch, test_drift_warning_template_vs_stage_contract_hash_mismatch, test_drift_warning_on_dirty_tree, test_drift_warning_on_missing_git_history, test_drift_warning_two_independent_warnings]
+    evidence: [E-206]
+  - id: FR-010
+    acceptance_criteria: [AC-007]
+    plan_steps: [SC-12]
+    implementation:
+      - repository: shared_context
+        paths: [docs/claude-code-prompt-templates.md, docs/delivery/claude-code-prompt-templates-dev.md]
+    tests: []
+    evidence: [E-207]
+  - id: FR-011
+    acceptance_criteria: [AC-001]
+    plan_steps: [SC-03a, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_refuse_unknown_change, test_refuse_invalid_stage, test_refuse_missing_artifact, test_refuse_unaccepted_prerequisite, test_refuse_malformed_frontmatter, test_refuse_missing_template, test_refuse_invalid_template_metadata_manifest, test_refuse_invalid_template_metadata_stage_contract, test_refuse_missing_repository_config, test_refuse_unauthorized_context_slot, test_refuse_path_traversal_change_id]
+    evidence: [E-201]
+  - id: FR-012
+    acceptance_criteria: [AC-002]
+    plan_steps: [SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_generation_valid_create_spec]
+    evidence: [E-202]
+  - id: FR-013
+    acceptance_criteria: [AC-003]
+    plan_steps: [SC-06, SC-07]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py, tooling/claude-marketplace/plugins/negotiation-ai-sdlc/skills/generate-prompt/SKILL.md]
+    tests: [test_no_canonical_mutation]
+    evidence: [E-203]
+  - id: FR-014
+    acceptance_criteria: [AC-008]
+    plan_steps: [SC-06, SC-09]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_generation_valid_create_spec, test_generation_valid_create_plan, test_generation_valid_verify_change]
+    evidence: [E-208]
+  - id: NFR-001
+    acceptance_criteria: [AC-004]
+    plan_steps: [SC-06, SC-09]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_deterministic_regeneration]
+    evidence: [E-204]
+  - id: NFR-002
+    acceptance_criteria: [AC-005]
+    plan_steps: [SC-06, SC-09]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_repository_boundary_not_read, test_refuse_path_traversal_change_id]
+    evidence: [E-205]
+  - id: NFR-003
+    acceptance_criteria: []
+    plan_steps: [SC-06, SC-10]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/.claude-plugin/plugin.json, tooling/claude-marketplace/.claude-plugin/marketplace.json]
+    tests: []
+    evidence: [E-102, E-103, E-209]
+  - id: NFR-004
+    acceptance_criteria: [AC-008]
+    plan_steps: [SC-03a, SC-05, SC-06]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_generation_valid_create_spec]
+    evidence: [E-202]
+  - id: NFR-005
+    acceptance_criteria: [AC-006]
+    plan_steps: [SC-03a, SC-05, SC-06, SC-09]
+    implementation:
+      - repository: shared_context
+        paths: [tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/generate_prompt.py]
+    tests: [test_drift_warning_skill_vs_stage_contract_hash_mismatch, test_drift_warning_template_vs_stage_contract_hash_mismatch, test_drift_warning_on_missing_git_history]
+    evidence: [E-206]
+evidence:
+  - id: E-101
+    type: test
+    path_or_url: "python3 -m unittest discover -s tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/tests (24 tests)"
+    produced_at: "2026-09-08T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-102
+    type: test
+    path_or_url: "claude plugin validate tooling/claude-marketplace/plugins/negotiation-ai-sdlc"
+    produced_at: "2026-09-08T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-103
+    type: test
+    path_or_url: "claude plugin validate --strict tooling/claude-marketplace"
+    produced_at: "2026-09-08T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-104
+    type: test
+    path_or_url: "python3 sdlc/scripts/validate_change.py sdlc/changes/20260904-health-endpoint-version and .../20260908-sdlc-prompt-templates"
+    produced_at: "2026-09-08T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-105
+    type: manual
+    path_or_url: "Controlled acceptance validation: sdlc/changes/20260908-prompt-library-validation-fixture (disposable, created and deleted this session) — generated create-spec, create-plan, verify-change prompts, manually compared against fixture's accepted intent.md/spec.md/plan.md, then deleted"
+    produced_at: "2026-09-08T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-106
+    type: manual
+    path_or_url: "Independent implementation-level review by change-reviewer agent (ad-hoc, not the review-change lifecycle stage) — verdict CONDITIONAL_APPROVAL, one MEDIUM finding (F-01, path-traversal via unvalidated change_id) reproduced and fixed same session (see findings F-01/F-02/F-03 below), re-verified via full test suite re-run"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-201
+    type: test
+    path_or_url: "verification.md Acceptance-criteria table AC-001 — independent CLI reproduction of gate/refusal cases against synthetic fixtures, plus python3 -m unittest discover (25/25)"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-202
+    type: manual
+    path_or_url: "verification.md AC-002 — independently generated create-spec/create-plan/verify-change prompts from a synthetic fixture; provenance headers inspected"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-203
+    type: test
+    path_or_url: "verification.md AC-003 — git check-ignore against real .gitignore; canonical artifact mtime/content unchanged across generation runs"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-204
+    type: test
+    path_or_url: "verification.md AC-004 — regenerated same stage prompt twice from unchanged fixture, diffed excluding generated_at, zero differences"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-205
+    type: manual
+    path_or_url: "verification.md AC-005 — grepped generate_prompt.py for negotiation-buddy/negotiationcoach-backend/app-workspace references; none found beyond an authorized truthiness check"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-206
+    type: manual
+    path_or_url: "verification.md AC-006 — independently ran git log -1/git status --porcelain against 3 real paired SKILL.md files, compared to STAGE_CONTRACT.yaml's recorded hashes; exact match"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-207
+    type: manual
+    path_or_url: "verification.md AC-007 — git diff on both legacy docs; only the banner block added"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-208
+    type: manual
+    path_or_url: "verification.md AC-008 — independently generated all three named prompts from a synthetic fixture and inspected each against canonical inputs"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-209
+    type: manual
+    path_or_url: "verification.md item 11 (dependency footprint) — independently confirmed generate_prompt.py and test_generate_prompt.py import only Python stdlib modules plus git via subprocess; no third-party import anywhere"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-210
+    type: test
+    path_or_url: "verification.md 'Focused re-verification addendum (2026-09-09)' — second, independent verifier agent invocation; own synthetic fixtures for drift_warning false/true cases; python3 -m unittest discover (27/27); re-ran refusal tests by name; git status --short byte-identical before/after"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-301
+    type: test
+    path_or_url: "fix-diagnosed-bug (RF-001/RF-002/RF-003/RF-004) — python3 -m unittest discover -s tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/tests (46/46, 19 new regression tests added: GateValueMatchingTests x5, PathContainmentTests x5, StageIdentifierTests x4, StampScriptTests x5)"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-302
+    type: test
+    path_or_url: "fix-diagnosed-bug — claude plugin validate tooling/claude-marketplace/plugins/negotiation-ai-sdlc (pass); claude plugin validate --strict tooling/claude-marketplace (pass); python3 sdlc/scripts/validate_change.py sdlc/changes/20260908-sdlc-prompt-templates (PASSED); python3 sdlc/scripts/validate_change.py sdlc/changes/20260904-health-endpoint-version (PASSED, unaffected regression check)"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-303
+    type: manual
+    path_or_url: "fix-diagnosed-bug (RF-001 live PoC) — regenerated review-change and release prompts directly against this real change's real, uncommitted repository state (--root ., --change-id 20260908-sdlc-prompt-templates), the exact case AUD-1/F-R02 demonstrated as refused pre-fix: both now succeed (exit 0) against verification.md result:pass_with_limitations and review.md gate_recommendation:conditional_approval; output correctly still reports drift_warning:true with reason 'uncommitted local changes to STAGE_CONTRACT.yaml' (expected — Link 2 stamping per RF-002 is a post-commit step, not yet run). git status --short confirms no canonical/tracked file changed by generation; output written only under the gitignored sdlc/changes/*/generated-prompts/ path"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: fix-diagnosed-bug
+    result: pass
+  - id: E-304
+    type: test
+    path_or_url: "verify-change (focused RF-001-004 re-verification) — verification.md 'Focused re-verification addendum (2026-09-09) — Review findings RF-001-004': third, independent verifier agent invocation; own synthetic fixtures distinct from both prior sessions'; independently reproduced RF-001's live PoC, RF-002's mechanism-vs-shipped-state split (mechanism PASS, shipped state NOT_READY), RF-003's 4 PoCs (absolute path, dotdot, artifact-path traversal, symlink), RF-004's 6 stage-identifier cases; re-ran full suite (46/46), claude plugin validate, --strict marketplace validate, structural validator (both changes); confirmed source-of-truth integrity and scope containment"
+    produced_at: "2026-09-09T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-305
+    type: test
+    path_or_url: "verify-change (RF-002 closure re-verification) — verification.md 'Focused re-verification addendum (2026-09-10) — RF-002 closure': fourth, independent verifier agent invocation; own fresh git-clone fixture (not reused from any prior session) to reproduce a genuine stamped-then-diverged mismatch; independently confirmed all 9 real templates now stamped with STAGE_CONTRACT.yaml's committed hash 26f4d1b0715389f0c73381f5c4e5b4e7f7c4c43e; confirmed clean generation (create-spec/verify-change/review-change) yields drift_warning:false/drift_details:[]; confirmed idempotent second stamping run; confirmed no eligibility-field leakage; re-ran full suite (46/46), plugin validate, --strict marketplace validate, structural validator (both changes, unaffected)"
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-306
+    type: test
+    path_or_url: "RF-005 (relabeled 2026-09-10 per RF2-003 — this work was direct owner-authorized remediation, never routed through the fix-diagnosed-bug Skill's fast path; see debug-evidence.md's Governance note) — new AllStageCoverageTests class in scripts/tests/test_generate_prompt.py: copies the real, shipped STAGE_CONTRACT.yaml/manifest.yaml/all 9 templates byte-for-byte (use_real_stage_contract_and_manifest); data-driven positive-generation coverage for all 9 canonical stages with structural cross-checks against the real file; sentinel-value negative coverage per required-artifact entry; explicit special-state tests (capture-intent NEW, review-change PASS and PASS_WITH_LIMITATIONS, release APPROVE and CONDITIONAL_APPROVAL and a refused non-eligible state, diagnose-bug vs fix-diagnosed-bug distinct prerequisites). Full suite: python3 -m unittest discover (56/56 passing, 10 new test methods, several with internal subTest loops covering all 9 stages). No new implementation defect surfaced; generate_prompt.py/STAGE_CONTRACT.yaml/templates/manifest.yaml/Skills/GATE_MODEL.md untouched (confirmed via git status)"
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-307
+    type: test
+    path_or_url: "RF-005 (relabeled 2026-09-10 per RF2-003, same reasoning as E-306) — claude plugin validate tooling/claude-marketplace/plugins/negotiation-ai-sdlc (pass); claude plugin validate --strict tooling/claude-marketplace (pass); python3 sdlc/scripts/validate_change.py sdlc/changes/20260908-sdlc-prompt-templates (PASSED); python3 sdlc/scripts/validate_change.py sdlc/changes/20260904-health-endpoint-version (PASSED, unaffected)"
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-308
+    type: manual
+    path_or_url: "independent read-only assurance (RF-005/RF-006/RF-007), relabeled 2026-09-10 per RF2-003 (verify-change is the accurate lifecycle stage — this was independent re-verification, not fix-diagnosed-bug implementation work) — fifth, fresh verifier agent invocation, own commands/fixtures throughout, overall result PASS_WITH_LIMITATIONS (qualifier only because RF-001-RF-004 regression was confirmed but not re-litigated, and this repo has no lint/type-check tooling to run): independently cross-checked all 9 stages' expected requirements against the real STAGE_CONTRACT.yaml; empirically mutated STAGE_CONTRACT.yaml in two disposable scratch copies (bogus extra accepted value; requirement removed entirely) and confirmed AllStageCoverageTests fails loudly in both cases; independently re-ran full suite (56/56) and all validators; independently confirmed VF-001's original text unaltered and concurred RF-005 does not resolve it; independently spot-checked all three R-001/R-002/R-003 evidence claims against real files; confirmed zero regression to RF-001-004; confirmed intent/spec/plan.md unchanged; confirmed only test_generate_prompt.py shows as a tracked-file change; found zero new implementation defects"
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-309
+    type: test
+    path_or_url: "RF2-002 resolution commit, relabeled 2026-09-10 per RF2-003 (same reasoning as E-306/E-307/E-308: a commit of already-reviewed test code is implement-change work, not a diagnosed-bug fix) — pre-commit: confirmed committed chain includes b55ddb4/26f4d1b0/a870c543; confirmed the uncommitted delta (test_generate_prompt.py, +243/-0) was byte-identical to what Review Round 2 independently assessed; full suite 56/56, claude plugin validate (pass), claude plugin validate --strict (pass), structural validator PASSED for this change and the unaffected pilot change -- all before staging. Post-commit (dc719b20b5cde917fe4dfdeafa67182d73d7e7ad): full suite re-run from the committed revision, 56/56 passing; working tree confirmed to no longer contain the RF2-002 delta"
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-310
+    type: test
+    path_or_url: "RF2-003/RF2-004/RF2-005/RF2-006/RF2-007/RF2-008/RF2-009 governance remediation — created debug-evidence.md (retroactive fast-path record for VF-002/RF-001/RF-002/RF-003/RF-004 only); relabeled E-306/E-307/E-308/E-309 producer fields; added plan:R-005 and qualified all risks[] IDs by source artifact (intent:R-004; plan:R-001/R-002/R-003/R-005/R-006/R-007); expanded CHANGELOG.md's existing 0.2.0 entry (no version bump); corrected verification.md's stale updated timestamp; added an inline bracketed citation correction to review.md Round 1's RF-005 entry. Post-remediation: python3 sdlc/scripts/validate_change.py sdlc/changes/20260908-sdlc-prompt-templates (PASSED, 6 markdown artifacts including the new debug-evidence.md plus traceability.yaml); python3 sdlc/scripts/validate_change.py sdlc/changes/20260904-health-endpoint-version (PASSED, unaffected); python3 -m unittest discover (56/56); claude plugin validate (pass); claude plugin validate --strict (pass); intent.md/spec.md/plan.md re-confirmed byte-unchanged (accepted/Maik/2026-09-08); git status confirms only CHANGELOG.md changed among tracked implementation/product files"
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: implement-change
+    result: pass
+  - id: E-311
+    type: manual
+    path_or_url: "Independent traceability-auditor re-verification of the RF2-003/RF2-004/RF2-005 remediation (2026-09-10, Read/Grep/Glob only, no Bash -- disclosed as a limitation, static/textual verification substituted for command execution): overall verdict GAPS_FOUND. Confirmed truthful and non-fabricated: debug-evidence.md's Competing-hypotheses exclusions, its regression-test class/method counts (cross-checked against the real test file), plan:R-005's source (plan.md line 704, unedited), all 7 risks[] entries' id/source_artifact pairs (each independently matched against the correct source file), RF2-006/RF2-007/RF2-008's exact claimed edits (CHANGELOG.md, verification.md timestamp, review.md citation -- all verified present as claimed), accepted intent/spec/plan.md byte-unchanged. Found and reported: AUD3-1 (plan.md's own R-004 still missing from risks[] -- see that finding); a fidelity gap in the plan:R-005 statement (paraphrase had dropped a parenthetical -- corrected same day, see that risk entry's own correction note); a minor internal-inconsistency in debug-evidence.md's two renderings of the same owner-authorization message (corrected same day). Regression (E-306-E-310's claims) and scope containment (git status) were NOT independently re-executed by this auditor due to its own tool-access limitation -- remains self-verified only by the implementer for those two specific checks."
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: verify-change
+    result: pass
+  - id: E-312
+    type: manual
+    path_or_url: "AUD3-1 remediation — re-read plan.md line 709 (unedited) for R-004's exact text; added plan:R-004 to risks[] preserving statement verbatim, disposition determined from existing evidence only (not fabricated): confirmed via direct code read that generate_prompt.py's parse_stage_yaml/validate_change.py's parse_simple_scalar do raise line-numbered errors and do refuse nested flow collections (covering the risk's own 'real nested lists' example) -- this half of plan.md's stated mitigation is real; grepped PROMPT_LIBRARY.md in full for 'YAML'/'parser'/'nested'/'manifest authoring'/'FrontmatterError' and found zero matches -- the 'documented in PROMPT_LIBRARY.md' half of the same mitigation was never carried out. Disposition recorded honestly as OPEN (partially mitigated), not closed."
+    produced_at: "2026-09-10T00:00:00Z"
+    producer: implement-change
+    result: pass
+risks:
+  # RF2-005 remediation (2026-09-10): risk IDs below are qualified `<source-artifact>:R-NNN`,
+  # since intent.md and plan.md each independently define their own R-001/R-002/R-003/R-004
+  # for unrelated risks. `id` remains a plain string (no traceability.yaml schema change was
+  # needed or made); `source_artifact` is an additive field making the same fact
+  # machine-checkable, not just prose. Every original artifact-local ID is preserved verbatim
+  # after its colon. Neither intent.md nor plan.md was edited to produce this disambiguation.
+  - id: "intent:R-004"
+    type: risk
+    source_artifact: intent.md
+    statement: "CORRECTED 2026-09-08 during Specification: sdlc/templates/traceability.yaml was found, by direct re-inspection, to already contain evidence/risks/findings/releases/outcomes as top-level keys (post shared-context consolidation onto origin/main v0.1.1). intent.md's R-004 and its 'Deferred governance defect' section describe a defect that no longer exists in current shared-context; that claim was accurate only against the prior migration/ai-native-sdlc branch state at Intent-drafting time. intent.md itself is not edited here (accepted artifact; a material change would reopen its gate) — flagged for owner attention. RENAMED 2026-09-10 (RF2-005) from bare 'R-004' to this qualified id -- statement, disposition, and owner unchanged."
+    disposition: SUPERSEDED_STALE_CLAIM
+    disposition_owner: Maik
+  - id: "plan:R-006"
+    type: risk
+    source_artifact: plan.md
+    statement: "CORRECTED 2026-09-08 during Plan (owner architecture direction): spec.md FR-001/FR-002's literal text ('manifest carries declared context classes', 'mirrored in the template's own frontmatter') is stale against the corrected Stage Contract architecture. spec.md itself is not edited (accepted artifact; a material change would reopen its Specification gate) — flagged for owner attention. RENAMED 2026-09-10 (RF2-005) from bare 'R-006' to this qualified id -- statement, disposition, and owner unchanged."
+    disposition: SUPERSEDED_STALE_CLAIM
+    disposition_owner: Maik
+  - id: "plan:R-007"
+    type: risk
+    source_artifact: plan.md
+    statement: "STAGE_CONTRACT.yaml's output_artifact field mirrors registry.yaml's stage_artifacts map (different vocabulary, same filenames) with no automated drift check between them. RENAMED 2026-09-10 (RF2-005) from bare 'R-007' to this qualified id -- statement, disposition, and owner unchanged."
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: "plan:R-001"
+    type: risk
+    source_artifact: plan.md
+    statement: "plan.md Risks table — each template's body prose (purpose/constraints/stop-condition) is a hand-authored restatement of STAGE_CONTRACT.yaml's machine facts for that stage; a future edit to the Stage Contract without every affected template being re-reviewed is a drift path caught only as a visible warning (Link 2, Drift control), not prevented outright — the one duplication the owner-directed architecture cannot remove without a semantic step. Mitigation per plan.md: PROMPT_LIBRARY.md's maintenance note states a template's body prose must be reviewed against STAGE_CONTRACT.yaml's matching entry whenever it changes, and Link 2's drift warning surfaces exactly this case at generation time. Backfilled 2026-09-10 per RF-007. Mitigation evidence strengthened by RF-002's closure: before RF-002, Link 2 fired drift_warning:true permanently for every generation regardless of actual drift, so this mitigation's enforcement mechanism provided no real signal; RF-002's fix (independently VERIFIED_FIXED) makes Link 2 now meaningfully distinguish clean state from real drift (see E-304/E-305), so this mitigation is genuinely functional, not merely documented. RENAMED 2026-09-10 (RF2-005) from bare 'R-001' to this qualified id, disambiguating it from intent.md's own, unrelated R-001 (never separately tracked in this file) -- statement, disposition, and owner unchanged."
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: "plan:R-002"
+    type: risk
+    source_artifact: plan.md
+    statement: "plan.md Risks table — shared-context/.sdlc/config.local.yaml's exact key schema was not yet confirmed at Plan time (SC-01 was a discovery step, not yet executed); if the sibling repos' actual key name differed materially from what was assumed, SC-02/SC-06 would need adjustment. Backfilled 2026-09-10 per RF-007. SC-01 was completed during implementation; the real, confirmed schema (frontend_path/backend_path keys) shipped in .sdlc/config.local.yaml, referenced by FR-008, and is covered by test_refuse_missing_repository_config and test_repository_boundary_not_read (both passing; E-205). The Plan-time uncertainty this risk describes no longer exists against the shipped implementation. RENAMED 2026-09-10 (RF2-005) from bare 'R-002' to this qualified id, disambiguating it from intent.md's own, unrelated R-002 (never separately tracked in this file) -- statement, disposition, and owner unchanged."
+    disposition: SUPERSEDED_STALE_CLAIM
+    disposition_owner: Maik
+  - id: "plan:R-003"
+    type: risk
+    source_artifact: plan.md
+    statement: "plan.md Risks table — git log -1/git status --porcelain subprocess calls (drift control) add a runtime dependency on git being present and the working tree being an actual git repo — already true of shared-context today, but a slightly heavier assumption than validate_change.py's pure-stdlib, git-free design. Backfilled 2026-09-10 per RF-007. Mitigation per plan.md: explicitly handled as a non-blocking drift_warning case (git-history-unavailable), never a hard failure — confirmed unaffected by the RF-001-004/RF-002 remediation (DriftTests, StampScriptTests all passing) and by E-209's independent dependency-footprint confirmation (stdlib only, git via subprocess, no package dependency). This remains a deliberate, disclosed, accepted architectural trade-off, not a defect. RENAMED 2026-09-10 (RF2-005) from bare 'R-003' to this qualified id, disambiguating it from intent.md's own, unrelated R-003 (never separately tracked in this file) -- statement, disposition, and owner unchanged."
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: "plan:R-004"
+    type: risk
+    source_artifact: plan.md
+    statement: "plan.md Risks table (line 709) — 'No YAML library exists to validate manifest.yaml's well-formedness beyond what the narrow custom parser checks — a hand-edit that's syntactically valid YAML but violates the narrow parser's assumptions (e.g. real nested lists) would fail unhelpfully.' Likelihood Low, Impact Low. Mitigation per plan.md: 'Narrow parser's error messages name the exact line/field it couldn't parse (mirroring validate_change.py's FrontmatterError convention); documented in PROMPT_LIBRARY.md as an explicit constraint on manifest authoring.' Backfilled 2026-09-10 per AUD3-1 (independently discovered by a third-round traceability-auditor invocation: this is plan.md's OWN, distinct R-004 -- different subject from intent.md's R-004, already tracked as intent:R-004 -- and it survived both prior backfill passes, RF-007 and RF2-004/RF2-005, undetected). CURRENT DISPOSITION, determined from existing evidence only, nothing fabricated: PARTIALLY mitigated, recorded honestly rather than closed. Half of plan.md's own stated mitigation is independently confirmed true by direct code inspection: generate_prompt.py's parse_stage_yaml (and validate_change.py's parse_simple_frontmatter/parse_simple_scalar, which it reuses) does raise line-numbered errors naming the exact malformed line for every parse failure (e.g. 'line {lineno}: expected field: value, got: ...'), and parse_simple_scalar explicitly refuses nested flow collections ('nested flow collections are not supported'), directly covering the 'real nested lists' example plan.md's own risk statement named. The OTHER half of the stated mitigation is NOT found: PROMPT_LIBRARY.md (grepped in full for 'YAML', 'parser', 'nested', 'manifest authoring', 'FrontmatterError') contains no documentation of this narrow-parser constraint anywhere -- the 'documented in PROMPT_LIBRARY.md' claim in plan.md's own mitigation column was never actually carried out. No test was found specifically exercising the manifest-nested-list case named in the risk statement (existing malformed-YAML tests cover other malformed shapes, not this exact one). This finding is not fixed here -- per instruction not to fabricate closure, and consistent with this session's own discipline (a newly observed gap is recorded, not silently closed by the same pass that found it): the documentation gap could be closed by a future, separately authorized step adding the missing PROMPT_LIBRARY.md paragraph and, optionally, a nested-list-specific regression test."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: "plan:R-005"
+    type: risk
+    source_artifact: plan.md
+    statement: "plan.md Risks table (line 704) — STAGE_CONTRACT.yaml's required_artifacts values for review-change (verification.md:result:PASS) and release (review.md:gate_recommendation:APPROVE) used the one evidenced value from real usage, but sdlc/templates/verification.md's own 'Verification conclusion' field lists PASS_FAIL_BLOCKED_PASS_WITH_LIMITATIONS as its value set *(corrected citation in plan.md's own text — a review pass had misattributed this to EVIDENCE_STANDARD.md, whose own vocabulary is actually PASS/FAIL/BLOCKED/NOT_AVAILABLE/NOT_APPLICABLE; re-verified directly against both files)*, and the original Stage Contract table allowed release on 'an explicitly accepted risk' as an alternative to a clean APPROVE -- whether either widens the accepted-value check was explicitly left unresolved at Plan time. CORRECTED 2026-09-10: an earlier version of this backfilled statement dropped the parenthetical above (independently caught by traceability-auditor); restored here so this entry matches plan.md line 704 in full, not a partial paraphrase. Backfilled 2026-09-10 per RF2-004: this is the exact risk that materialized as RF-001 (HIGH) -- RF-001's own evidence text already said 'Traces to unresolved Plan risk R-005,' but R-005 itself was never added to this list, including by RF-007's dedicated backfill pass, which added only R-001/R-002/R-003. REMEDIATION EVIDENCE: RF-001 (VERIFIED_FIXED) widened STAGE_CONTRACT.yaml's review-change/release entries to explicit, literal `\|`-delimited accepted-value lists (pass\|pass_with_limitations; approve\|conditional_approval), sourced from sdlc/scripts/validate_change.py's own already-shipped canonical vocabulary, not invented -- see traceability.yaml's own RF-001 finding entry and verification.md's RF-001-004 addendum for full evidence."
+    disposition: SUPERSEDED_STALE_CLAIM
+    disposition_owner: Maik
+findings:
+  - id: F-001
+    severity: MEDIUM
+    category: security
+    requirement_or_ac: [FR-011, NFR-002]
+    evidence: "generate_prompt.py:253-255 (pre-fix) built change_dir from an unvalidated --change-id; reproduced by independent implementation-level review with change_id='../../escaped-dir' against capture-intent, which skips the pre-existing-directory check — confirmed a write outside sdlc/changes/. Fixed same session: added vc.CHANGE_ID_RE.fullmatch(args.change_id) refusal immediately after argument parsing, before any path is built. Regression test test_refuse_path_traversal_change_id added and passing (25/25 suite)."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: F-002
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: []
+    evidence: "plan.md line 40 (finding E-010)'s rationale sentence about populating a 'referenced repository path' in template output is superseded by the plan's own later, authoritative section (repository-path config is a gate-only check, never interpolated into output) — confirmed by the shipped, tested code. No functional effect; plan.md not edited (accepted artifact)."
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: F-003
+    severity: NOTE
+    category: maintainability
+    requirement_or_ac: []
+    evidence: "generate_prompt.py: 'import json' was a local import inside main(); moved to module-level imports for consistency with the rest of the file."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: VF-002
+    severity: LOW
+    category: correctness
+    requirement_or_ac: [FR-005, AC-002]
+    evidence: "verification.md 'Failures, blockers, and uncertainty' VF-002, and its 'Focused re-verification addendum (2026-09-09)': generated prompts' drift_warning block was not valid YAML block shape (scalar key followed by sibling sequence items, plus Python dict-repr entries). Remediated under owner-authorized deterministic-remediation fast path (all six GATE_MODEL.md fast-path criteria explicitly authorized). Fix: drift_warning is now always a bare boolean; drift_details is a separate, always-present list key (empty when clean) of flat key:value mappings. Two new regression tests added, one existing assertion corrected. INDEPENDENTLY RE-VERIFIED 2026-09-09 by a second, fresh verifier agent invocation using its own synthetic fixtures (distinct from the implementer's) and own command execution — confirmed structurally valid in both no-drift and drift (unavailable-history and hash-mismatch, including recorded_hash:null) cases, all required fields present, drift non-blocking, STAGE_CONTRACT.yaml eligibility semantics unaffected, no eligibility-field leakage into manifest.yaml/templates, 27/27 suite passing, change confined to the authorized surface, no new dependency, accepted intent/spec/plan unchanged. VF-001 was explicitly not touched by this focused pass."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: VF-001
+    severity: LOW
+    category: testing
+    requirement_or_ac: [AC-005, NFR-002]
+    evidence: "verification.md 'Failures, blockers, and uncertainty' VF-001 — scripts/tests/test_generate_prompt.py's test_repository_boundary_not_read does not implement the monkey-patched/instrumented file-open trace the accepted Plan's Test-and-evidence table (Plan item 14) specified for AC-005/NFR-002; it only checks that capture-intent still succeeds when .sdlc/config.local.yaml is absent. The underlying safety property (no repository-boundary read) was independently re-confirmed true by direct code inspection on three separate occasions (implementation session, original verifier agent, and again during the RF-001-004 focused re-verification's change-reviewer/assess-architecture passes). Backfilled into this file 2026-09-10 per RF-006 (review.md), which found VF-001 absent from this findings list despite carrying a disposition in verification.md. RELATIONSHIP TO RF-005: RF-005 (this same pass) added broad automated generation coverage for all 9 canonical stages, sentinel-value gate refusal, and special-state coverage (PASS/PASS_WITH_LIMITATIONS, APPROVE/CONDITIONAL_APPROVAL, diagnose-bug/fix-diagnosed-bug prerequisite contrast) via a new AllStageCoverageTests class in test_generate_prompt.py. This is a DIFFERENT coverage dimension from VF-001's specific gap (instrumented file-open tracing for the repository-boundary non-read property) — RF-005 does not add that instrumentation, so it does NOT resolve VF-001's underlying weakness. VF-001 disposition is therefore NOT changed to VERIFIED_FIXED or any RF-005-closure variant; it remains its originally-recorded, review-affirmed disposition."
+    disposition: DEFERRED_TEST_DEBT
+    disposition_owner: Maik
+  - id: RF-001
+    severity: HIGH
+    category: correctness
+    requirement_or_ac: [FR-011]
+    evidence: "review.md finding RF-001 — STAGE_CONTRACT.yaml:55 hardcodes required_artifacts: [verification.md:result:PASS] for review-change (and review.md:gate_recommendation:APPROVE for release) with no accepted-alternative for pass_with_limitations. This change's own real verification.md has result: pass_with_limitations. Independently reproduced by both traceability-auditor (AUD-1) and change-reviewer (F-R02, live generation run against the real commit, verbatim REFUSED message). Traces to unresolved Plan risk R-005. REMEDIATED 2026-09-09 (deterministic-remediation fast path, owner-authorized): required_artifacts values now support explicit, literal multi-value lists via a new '|' grammar (generate_prompt.py accepted_values()/normalize_value(), case-insensitive exact match — not a truthiness rule); STAGE_CONTRACT.yaml's review-change entry widened to verification.md:result:pass|pass_with_limitations, release entry widened to review.md:gate_recommendation:approve|conditional_approval. Accepted-value sets sourced from sdlc/scripts/validate_change.py's own already-shipped, non-prose canonical logic (its release-approval check already treats {pass, pass_with_limitations} and {approve, conditional_approval} as release-eligible), not inferred from GATE_MODEL.md prose. Live PoC (E-303): regenerating review-change and release for this exact change against its real, uncommitted repository state now succeeds where it previously refused. 5 new regression tests (GateValueMatchingTests, E-301). INDEPENDENTLY RE-VERIFIED 2026-09-09 (E-304, verification.md addendum) by a third, fresh verifier agent invocation using its own synthetic fixtures — confirmed the widened accepted-value lists, the exact case-insensitive membership logic (not truthiness), sole eligibility authority intact, and reproduced the live PoC independently against the real repo state."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-002
+    severity: HIGH
+    category: correctness
+    requirement_or_ac: [NFR-005]
+    evidence: "review.md finding RF-002 — all 9 shipped templates have stage_contract_revision: null, so Drift Link 2 fires drift_warning: true permanently and universally for every stage generated, defeating NFR-005's intent that drift be a rare, meaningful signal. Independently identified by change-reviewer (F-R01, live reproduction) and assess-architecture (same defect, rated MEDIUM there). PARTIALLY REMEDIATED 2026-09-09 (deterministic-remediation fast path, owner-authorized): new deterministic script tooling/claude-marketplace/plugins/negotiation-ai-sdlc/scripts/stamp_stage_contract_revision.py computes STAGE_CONTRACT.yaml's current committed git hash (refusing cleanly if it is dirty or has no commit history — never stamping a value that would immediately go stale) and rewrites every template's stage_contract_revision frontmatter line in place; idempotent (a second run with nothing to change reports so and edits nothing). Documented as a required maintainer step in references/PROMPT_LIBRARY.md ('Required maintenance step: stamping Link 2...'): commit STAGE_CONTRACT.yaml -> run the script -> commit the templates it changed, as a separate follow-up commit. 5 new regression tests (StampScriptTests, E-301), including an end-to-end fixture proving commit->stamp->commit->generate yields drift_warning:false. NOT YET APPLIED to the real, shipped templates in this repository: STAGE_CONTRACT.yaml is itself being modified by this same remediation (RF-001/RF-003/RF-004), so its post-commit hash does not exist yet — running the script now would stamp a value that goes stale the moment this fix is committed (exactly the failure mode the script is designed to refuse). Remains OPEN pending an owner-authorized follow-up: commit this remediation, then run stamp_stage_contract_revision.py against the real repo and commit its output. INDEPENDENTLY RE-VERIFIED 2026-09-09 (E-304, verification.md addendum): a third, fresh verifier agent invocation confirmed RF-002_MECHANISM=PASS (against its own synthetic git fixture: refuses on dirty/history-less contract, stamps correctly from a clean commit, idempotent) and RF-002_SHIPPED_STATE=NOT_READY (all 9 real templates independently confirmed still stage_contract_revision: null; real STAGE_CONTRACT.yaml independently confirmed still dirty via git status --porcelain). CLOSED 2026-09-10 (E-305, verification.md addendum): remediation-base commit 26f4d1b0715389f0c73381f5c4e5b4e7f7c4c43e landed, providing a clean committed STAGE_CONTRACT.yaml revision; stamp_stage_contract_revision.py then run against the real repo, rewriting all 9 templates to stage_contract_revision: \"26f4d1b0715389f0c73381f5c4e5b4e7f7c4c43e\". A fourth, independent verifier agent invocation (own fresh git-clone fixture, not reused from prior sessions) confirmed all 7 closure conditions with fresh evidence: templates no longer null; stamped hash matches the real committed STAGE_CONTRACT.yaml; clean generation (3 stages) yields drift_warning:false/drift_details:[]; a deliberately-reproduced stamped-then-diverged mismatch in a disposable clone still yields drift_warning:true with valid drift_details while remaining non-blocking (exit 0); second stamping run idempotent (no changes); zero eligibility-field leakage into manifest.yaml/templates/GATE_MODEL.md; accepted intent/spec/plan unchanged."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-003
+    severity: MEDIUM
+    category: security
+    requirement_or_ac: [FR-011, NFR-002]
+    evidence: "review.md finding RF-003 — no path-containment check on manifest.yaml's template field or STAGE_CONTRACT.yaml's required_artifacts path segments; change-reviewer demonstrated an absolute-path escape via a PoC (manifest.template = /tmp/secret_template.md succeeded, rendering out-of-tree content). Independently flagged by assess-security (F-NEW-2) via static inspection. REMEDIATED 2026-09-09 (deterministic-remediation fast path, owner-authorized): new resolve_contained(base, rel, description) in generate_prompt.py resolves the candidate path and refuses (RefusalError: '... escapes its authorized root ...') unless it remains under base after resolution — handles absolute-path override (Path.__truediv__ discarding base), '..' traversal, and symlink escape (resolve() follows symlinks before the containment check) in one mechanism. Applied at both prior unguarded sites: template_path (root/TEMPLATES_DIR_REL) and artifact_file (change_dir). 5 new regression tests (PathContainmentTests, E-301) reproduce the exact PoC (absolute path, dotdot, symlink, and a STAGE_CONTRACT-sourced traversal) and confirm all now refuse, plus a positive test confirming legitimate same-directory paths are unaffected. INDEPENDENTLY RE-VERIFIED 2026-09-09 (E-304, verification.md addendum) by a third, fresh verifier agent invocation using its own copy of the real repository and its own 4 PoCs (absolute path, dotdot, artifact-path traversal, real symlink) — all refused cleanly with zero partial output; confirmed resolve_contained() follows symlinks before the containment check, not a naive prefix guard."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-004
+    severity: MEDIUM
+    category: security
+    requirement_or_ac: [FR-011]
+    evidence: "review.md finding RF-004 — assess-security (F-NEW-1): --stage lacks the CHANGE_ID_RE-equivalent validation given to --change-id and is interpolated unsanitized into the generated output filename (generate_prompt.py:236-238, :466). Not currently exploitable (stage must already match STAGE_CONTRACT.yaml's closed stage set) but inconsistent with the containment discipline applied elsewhere. REMEDIATED 2026-09-09 (deterministic-remediation fast path, owner-authorized): new STAGE_ID_RE (^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$) checked immediately after the change-id check, before any Stage Contract parse or path construction — mirrors CHANGE_ID_RE's placement and refusal style exactly. This is defense-in-depth alongside, not a replacement for, the pre-existing dict-membership eligibility check against STAGE_CONTRACT.yaml's real stage keys (which remains the sole eligibility authority). 4 new regression tests (StageIdentifierTests, E-301): path-like/traversal-like stage values refused before any file access; a well-formed-but-unregistered stage still refused by the existing contract check; a valid canonical stage still accepted. INDEPENDENTLY RE-VERIFIED 2026-09-09 (E-304, verification.md addendum) by a third, fresh verifier agent invocation against the real repo — confirmed STAGE_ID_RE runs immediately after --change-id validation, before any Stage Contract parse; independently exercised 6 cases (valid stage, unregistered-but-well-formed stage, dotdot, slash, empty string, uppercase/space) all resolving correctly."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-005
+    severity: MEDIUM
+    category: testing
+    requirement_or_ac: []
+    evidence: "review.md finding RF-005 — change-reviewer (F-R03): 4 of 9 supported stages (diagnose-bug, implement-change, review-change, release) have zero automated generation-test coverage in test_generate_prompt.py's FakeRootBuilder. This gap directly let RF-001 ship undetected through a 27/27-passing suite. REMEDIATED 2026-09-10 (owner-authorized): new AllStageCoverageTests class copies the real, shipped STAGE_CONTRACT.yaml/manifest.yaml/all 9 templates byte-for-byte (use_real_stage_contract_and_manifest) and data-drives positive-generation coverage for all 9 canonical stages, cross-checked structurally against the real file; sentinel-value ('definitely_not_an_accepted_value') negative coverage per required-artifact entry; explicit special-state tests (capture-intent NEW, review-change PASS and PASS_WITH_LIMITATIONS, release APPROVE and CONDITIONAL_APPROVAL plus a refused non-eligible state, diagnose-bug vs fix-diagnosed-bug distinct prerequisites). 10 new test methods, full suite 56/56 passing (E-306/E-307). INDEPENDENTLY RE-VERIFIED 2026-09-10 by a fifth, fresh verifier agent invocation: cross-checked all 9 stages' expected requirements against the real file itself; empirically stress-tested the sentinel mechanism by mutating STAGE_CONTRACT.yaml in two disposable scratch copies (widening the accepted-value list with a bogus extra value, and removing the requirement entirely) and confirmed the suite fails loudly in both cases, proving it actually catches a weakened gate rather than merely claiming to; re-ran the full suite and all validators independently; confirmed zero regression to RF-001-004; confirmed no new implementation defect."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-006
+    severity: MEDIUM
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md finding RF-006 — traceability-auditor (AUD-2): VF-001 is entirely absent from this file's findings[] list, with no standardized disposition tag anywhere. Recorded here per ASSURANCE_BOUNDARY.md rather than silently backfilled during this Review invocation; VF-001 given its first explicit final disposition (DEFERRED_TEST_DEBT) in review.md. RESOLVED 2026-09-10 (owner-authorized backfill): VF-001 is now present in this file's findings[] list (see the VF-001 entry above) with disposition DEFERRED_TEST_DEBT, an explicit owner, and an explicit, evidenced statement of its relationship to RF-005 (RF-005 covers a different testing dimension and does not resolve VF-001's specific gap). The underlying Verification finding text in verification.md was not altered, and no closure was fabricated. INDEPENDENTLY RE-VERIFIED 2026-09-10 by a fifth, fresh verifier agent invocation: independently re-read verification.md's original VF-001 text and confirmed it byte-identical to what review.md/traceability.yaml quote; formed its own independent judgment (not merely accepting this file's claim) that RF-005's new coverage is a categorically different testing dimension (breadth across stages, not file-open instrumentation) and therefore does not resolve VF-001 — concurred explicitly."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-007
+    severity: MEDIUM
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md finding RF-007 — traceability-auditor (AUD-3): Plan risks R-001, R-002, R-003 were never carried into this file's risks[] list (only R-004/R-006/R-007 present). R-001 in particular remains a real, undispositioned residual risk. Recorded here per ASSURANCE_BOUNDARY.md rather than silently backfilled during this Review invocation. RESOLVED 2026-09-10 (owner-authorized backfill): all three risks are now present in this file's risks[] list (see R-001/R-002/R-003 entries above), each preserving its original plan.md risk ID and statement, mapped to real implementation/validation evidence, with an explicit disposition (R-001: ACCEPTED_RISK, strengthened by RF-002's now-functioning Link 2 drift signal; R-002: SUPERSEDED_STALE_CLAIM, its Plan-time schema uncertainty was concretely resolved by FR-008's shipped .sdlc/config.local.yaml and its tests; R-003: ACCEPTED_RISK, the git subprocess dependency is a deliberate, disclosed, non-blocking design trade-off). accepted plan.md was not rewritten; no evidence was fabricated for any of the three. INDEPENDENTLY RE-VERIFIED 2026-09-10 by a fifth, fresh verifier agent invocation: independently read plan.md's Risks table and confirmed R-001/R-002/R-003's original statements are preserved verbatim (append-only, not rewritten); spot-checked each evidence claim directly (confirmed .sdlc/config.local.yaml's real schema and the cited tests exist and pass for R-002; confirmed generate_prompt.py's stdlib-only import list for R-003; confirmed PROMPT_LIBRARY.md's cited maintenance-note language and RF-002's real closure state for R-001); confirmed plan.md itself unmodified (accepted/Maik/2026-09-08)."
+    disposition: VERIFIED_FIXED
+    disposition_owner: Maik
+  - id: RF-008
+    severity: LOW
+    category: correctness
+    requirement_or_ac: [FR-005]
+    evidence: "review.md finding RF-008 — change-reviewer (F-R05): provenance header uses repr()-style single-quoted accepted_by/accepted_at, inconsistent with double-quoted style elsewhere; can render a bare unquoted 'None' token when an artifact lacks those fields. Same defect class as VF-002, not extended to this sibling field. No current functional impact."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-009
+    severity: LOW
+    category: maintainability
+    requirement_or_ac: [FR-010]
+    evidence: "review.md finding RF-009 — change-reviewer (F-R06): legacy docs retain '**Status:** Active' beside the new LEGACY/SUPERSEDED_FOR_NEW_SDLC banner; skim-risk only, banner itself unambiguous when read."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-010
+    severity: LOW
+    category: maintainability
+    requirement_or_ac: [FR-011]
+    evidence: "review.md finding RF-010 — assess-architecture: generate_prompt.py:378's plugin.json JSON parse is not wrapped in the RefusalError contract; malformed plugin.json would raise an unhandled JSONDecodeError instead of a clean refusal. plugin.json is plugin-owned/controlled, not one of FR-011's nine named external-input refusal conditions; no partial-output risk."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-011
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md finding RF-011 — traceability-auditor (AUD-4): evidence E-106's prose uses 'F-01/F-02/F-03' while canonical findings[] IDs are zero-padded 'F-001/F-002/F-003'; exact-string cross-reference would fail despite content being the same finding."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-012
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md finding RF-012 — traceability-auditor (AUD-5): findings[].evidence fields are free text, not structured links to evidence[].id; no schema-enforced connection, a durability gap for future edits. Systemic observation, not specific to this change."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-013
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: [NFR-003]
+    evidence: "review.md finding RF-013 — traceability-auditor (AUD-6): NFR-003 has acceptance_criteria: [] in this file; spec.md's AC-001..AC-008 has no NFR-003-specific criterion. Honestly disclosed (empty list, not fabricated), independently evidenced via E-102/E-103/E-209."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-014
+    severity: LOW
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md finding RF-014 — traceability-auditor (AUD-7): SC-08 (references/PROMPT_LIBRARY.md) and SC-11 (CHANGELOG.md 0.2.0 entry) are real, executed plan steps confirmed present on disk, but neither ID appears in any requirements[].plan_steps array in this file."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF-015
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md finding RF-015 — traceability-auditor (AUD-8): plan.md SC-09 specifies a checked-in scripts/tests/fixtures/** directory; shipped tests use tempfile.TemporaryDirectory() throughout instead. Functionally equivalent, confirmed no scripts/tests/fixtures/ directory exists, but this deviation is undisclosed unlike this change's otherwise disciplined self-disclosure of deviations."
+    disposition: OPEN
+    disposition_owner: Maik
+  - id: RF2-001
+    severity: HIGH
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-001 — change-reviewer (CR2-001) and traceability-auditor (AUD2-3), independently and identically: review.md was never regenerated after RF-001-007 closed, so it still showed status:draft, updated:2026-09-09, implementation_reference pointing only at the original commit, and every RF-001-007 Disposition line still OPEN -- directly contradicting this file's own VERIFIED_FIXED dispositions. RESOLVED 2026-09-10: this Round 2 review-change invocation regenerated review.md with an updated frontmatter (status, updated, implementation_reference covering all 3 commits plus the uncommitted delta) and a full Round 2 section, per ARTIFACT_CONTRACT.md rule 8 (Round 1 preserved, not erased)."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-002
+    severity: HIGH
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-002 — change-reviewer (CR2-004, partial) and assess-architecture, independently: AllStageCoverageTests (RF-005's evidence) exists only in the working tree; repositories.shared_context.commits lists 3 hashes, none including this delta; a clean checkout of a870c543 shows 46 tests, not the 56 this file and verification.md cite. Not fabrication (content independently confirmed real by all four Round 2 assessments) but a real reproducibility gap. RESOLVED 2026-09-10: committed exactly the pre-reviewed AllStageCoverageTests delta (unchanged since Round 2 -- confirmed via git diff before staging, +243/-0, identical to what change-reviewer/traceability-auditor/assess-architecture/assess-security each independently read) as commit dc719b20b5cde917fe4dfdeafa67182d73d7e7ad ('test: cover all SDLC prompt generation stages'), staged by explicit path only. Full suite re-run from the committed revision: 56/56 passing. A clean checkout of dc719b2 now reproduces the 56-test count this file and verification.md cite. Disposition FIXED, not VERIFIED_FIXED -- independent post-commit re-verification not yet performed."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-003
+    severity: MEDIUM
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-003 — change-reviewer (CR2-002): E-301/E-302/E-303/E-306/E-307 cite producer: fix-diagnosed-bug, and RF-001-005's dispositions invoke GATE_MODEL.md's deterministic-remediation fast path in prose, but no debug-evidence.md exists anywhere under this change (artifacts.debug_evidence: null, confirmed), which fix-diagnosed-bug/SKILL.md's entry gate presupposes even for the fast path. The owner's own chat-message authorizations served as the real record instead of that artifact. RESOLVED 2026-09-10: created debug-evidence.md, retroactively documenting the genuine deterministic-remediation fast-path cases (VF-002, RF-001, RF-002, RF-003, RF-004 -- all explicitly authorized via owner DIAGNOSIS MODE language) without fabricating any hypothesis-testing that never occurred (Competing hypotheses section correctly marked not applicable throughout). RF-005/RF-006/RF-007 were correctly excluded from that artifact -- they were never bug diagnoses -- and their evidence entries E-306/E-307/E-308 were instead relabeled from producer: fix-diagnosed-bug to the more accurate implement-change/verify-change. artifacts.debug_evidence updated from null to debug-evidence.md."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-004
+    severity: MEDIUM
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-004 — change-reviewer (CR2-003) and traceability-auditor (AUD2-2), independently and identically: plan.md's R-005 (the exact ambiguity that materialized as RF-001, HIGH) is still absent from this file's risks[] list, even after RF-007's dedicated backfill pass added only R-001/R-002/R-003. The risk most directly tied to this change's highest-severity finding has no disposition anywhere in the canonical record. RESOLVED 2026-09-10: plan:R-005 added to risks[] (see that entry above), preserving plan.md's original R-005 ID and statement verbatim (line 704, not edited), mapped to its realization as RF-001 and RF-001's own VERIFIED_FIXED remediation evidence. Disposition SUPERSEDED_STALE_CLAIM (the Plan-time unresolved-ness no longer exists against the shipped, fixed implementation) -- no evidence invented; plan.md itself not edited."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-005
+    severity: MEDIUM
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-005 — traceability-auditor (AUD2-1): intent.md's Risks table defines its own R-001/R-002/R-003 (different subjects: generator reliability, template/Skill drift, bounded-context criteria) from plan.md's R-001/R-002/R-003 (backfilled here via RF-007: template-prose duplication, config schema, git dependency). Disambiguated only by a 'plan.md Risks table --' prose prefix, not a structured namespace -- a future backfill of intent.md's own R-001/R-002/R-003 would collide with these entries. RESOLVED 2026-09-10: no schema change was needed -- traceability.yaml's risks[].id is already a freeform string, unvalidated by structural_check_traceability, so it safely carries a qualified '<source-artifact>:R-NNN' value. Renamed all 6 existing entries (R-001/R-002/R-003/R-006/R-007 -> plan:R-001..plan:R-007; R-004 -> intent:R-004) and the new plan:R-005 (RF2-004) to this form; added an additive source_artifact field to each for machine-checkable disambiguation, not just a prose prefix. Every original artifact-local ID preserved verbatim after its colon; statement/disposition/owner text unchanged (append-only rename note). intent.md's own R-001/R-002/R-003 were deliberately NOT newly backfilled -- no finding asked for that content, and adding it would be scope creep beyond disambiguating what already exists. No traceability.yaml schema change was required; this did not need to be escalated as an architecture decision."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-006
+    severity: LOW
+    category: maintainability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-006 — change-reviewer (CR2-005): CHANGELOG.md's latest entry (0.2.0) describes only the original feature commit; the 26f4d1b/a870c543 hardening/stamping commits have no changelog entry, and plugin.json still reports 0.2.0. CLASSIFIED FIX_NOW_MECHANICAL (version bump itself: ACCEPTED_LOW_RISK -- 0.2.0 has never been released, so no separate patch version is warranted for pre-release hardening of the same unreleased feature; plugin.json correctly left at 0.2.0). RESOLVED 2026-09-10: expanded CHANGELOG.md's existing 0.2.0 entry with bullets covering the RF-001/RF-003/RF-004 hardening, the RF-002 stamping mechanism, and the RF-005 full-stage test coverage -- no new version section added, no plugin.json change."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-007
+    severity: NOTE
+    category: maintainability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-007 — change-reviewer (CR2-006): verification.md contains a 2026-09-10 addendum but its frontmatter updated field still reads 2026-09-09. CLASSIFIED FIX_NOW_MECHANICAL -- a lifecycle bookkeeping timestamp, not accepted content. RESOLVED 2026-09-10: verification.md's frontmatter updated field corrected to 2026-09-10; no body content changed."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-008
+    severity: NOTE
+    category: traceability
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-008 — traceability-auditor (AUD2-4): Round 1's RF-005 finding cites a nonexistent 'Plan SC-14'; plan.md's real step numbering runs only SC-01 through SC-12 (plus SC-03a) -- the real citation should be 'Plan item 14' (the Test-and-evidence table's section label, not an SC step code). CLASSIFIED FIX_NOW_MECHANICAL -- deterministic target confirmed: plan.md line 591 heading is literally '## Test and evidence plan (Plan item 14)'. RESOLVED 2026-09-10: added an inline bracketed correction to review.md Round 1's RF-005 citation line, matching this document's own established convention for correcting a prior citation without deleting it (the same pattern already used in plan.md's own R-005 statement). Round 1's original text preserved, per ARTIFACT_CONTRACT.md rule 8."
+    disposition: FIXED
+    disposition_owner: Maik
+  - id: RF2-009
+    severity: LOW
+    category: security
+    requirement_or_ac: []
+    evidence: "review.md Round 2 finding RF2-009 — assess-security (F-NEW-A): resolve_contained()'s refusal message includes the resolved absolute base path, printed to stderr and relayed verbatim per the generate-prompt Skill's own instruction. Not exploitable under the current trust model (manifest.yaml/STAGE_CONTRACT.yaml are commit-gated, same reasoning already applied to RF-003); recorded as genuinely new, not named in any prior finding. CLASSIFIED ACCEPTED_LOW_RISK -- not materially unsafe under the current trust model, does not violate any accepted requirement; no user-facing error message changed, per instruction. No implementation change made."
+    disposition: ACCEPTED_RISK
+    disposition_owner: Maik
+  - id: AUD3-1
+    severity: MEDIUM
+    category: traceability
+    requirement_or_ac: []
+    evidence: "Independent traceability-auditor invocation (2026-09-10, dispatched to verify RF2-003/RF2-004/RF2-005), reported independently and not requested by any prior finding: plan.md's Risks table has a SEVENTH row, its own R-004 (line 709: 'No YAML library exists to validate manifest.yaml's well-formedness beyond what the narrow custom parser checks... Low/Low... Maik') -- distinct from intent.md's R-004 (traceability.yaml schema gap, already tracked as intent:R-004), exactly analogous to the R-001/R-002/R-003 collision that RF-007/RF2-004/RF2-005 specifically existed to catch and fix. plan.md's own R-004 has never been added to traceability.yaml.risks[] under any name, before or after this remediation pass -- it has zero disposition anywhere in the canonical record, and survived two dedicated backfill passes (RF-007 and RF2-004/RF2-005) undetected until this third independent audit. RESOLVED 2026-09-10 (owner-authorized): plan:R-004 added to risks[] (see that entry above), preserving plan.md's original R-004 ID and statement verbatim (line 709, not edited), using the same qualified-ID/source_artifact model established by RF2-005. The risk's own disposition is honestly recorded as OPEN (partially mitigated, not fabricated as closed) -- see plan:R-004's evidence for the specific gap (a documentation claim in plan.md's own mitigation text was never actually carried out). AUD3-1 itself -- the traceability-completeness defect -- is FIXED; the underlying Plan risk plan:R-004 remains its own, separately and honestly tracked OPEN state."
+    disposition: FIXED
+    disposition_owner: Maik
+releases: []
+outcomes: []
